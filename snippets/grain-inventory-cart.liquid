@@ -75,7 +75,13 @@ Validates grain inventory for cart line items.
       var parseComponents = function(value) {
         if (!value) return {};
         if (typeof value === 'string') {
-          try { value = JSON.parse(value); } catch (_) { return {}; }
+          try {
+            value = JSON.parse(value);
+          } catch (_) {
+            // Shopify may HTML-escape quotes in line-item properties exposed by Liquid.
+            try { value = JSON.parse(value.replace(/&quot;|&#34;|&#x22;/gi, '"')); }
+            catch (_) { return {}; }
+          }
         }
         return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
       };
