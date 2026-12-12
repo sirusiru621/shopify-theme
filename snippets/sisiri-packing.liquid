@@ -1,8 +1,10 @@
-<script type="module">
-  import { packingError } from {{ 'sisiri-packing.js' | asset_url | json }};
+<script>
+(() => {
+  const moduleUrl = {{ 'sisiri-packing.js' | asset_url | json }};
 
   async function checkCart() {
-    const response = await fetch(window.Shopify.routes.root + 'cart.js', {cache: 'no-store'});
+    const { packingError } = await import(moduleUrl);
+    const response = await fetch({{ routes.cart_url | append: '.js' | json }}, {cache: 'no-store'});
     if (!response.ok) throw new Error('Cart unavailable');
     const cart = await response.json();
     return packingError(cart.items.map(item => ({
@@ -34,25 +36,30 @@
 
   const approved = new WeakSet();
   const checking = new WeakSet();
-  document.addEventListener('submit', async event => {
-    const form = event.target;
-    const button = event.submitter;
-    if (button?.name !== 'checkout' || approved.delete(form)) return;
+  async function validate(event) {
+    const button = event.type === 'submit' ? event.submitter :
+      event.target.closest?.('[name="checkout"], .checkout-btn, a[href="/checkout"]');
+    if (!button || (event.type === 'submit' && button.name !== 'checkout') || approved.has(button)) return;
     event.preventDefault();
-    if (checking.has(form)) return;
-    checking.add(form);
+    event.stopImmediatePropagation();
+    if (checking.has(button)) return;
+    checking.add(button);
     try {
       const message = await checkCart();
       display(button, message);
       if (!message && button.isConnected && !button.disabled) {
-        approved.add(form);
-        form.requestSubmit(button);
-        approved.delete(form);
+        approved.add(button);
+        if (event.type === 'submit') button.form.requestSubmit(button);
+        else button.click();
       }
     } catch {
       display(button, 'カートを確認できませんでした。もう一度お試しください。');
     } finally {
-      checking.delete(form);
+      approved.delete(button);
+      checking.delete(button);
     }
-  }, true);
+  }
+  window.addEventListener('click', validate, true);
+  window.addEventListener('submit', validate, true);
+})();
 </script>
