@@ -1,0 +1,58 @@
+<script type="module">
+  import { packingError } from {{ 'sisiri-packing.js' | asset_url | json }};
+
+  async function checkCart() {
+    const response = await fetch(window.Shopify.routes.root + 'cart.js', {cache: 'no-store'});
+    if (!response.ok) throw new Error('Cart unavailable');
+    const cart = await response.json();
+    return packingError(cart.items.map(item => ({
+      handle: item.handle,
+      quantity: item.quantity,
+      method: item.properties?._grain_stock_method,
+      shippingDate: item.properties?._grain_shipping_date
+    })));
+  }
+
+  function display(button, message) {
+    let notice = button.parentElement.querySelector('[data-packing-notice]');
+    if (!notice && message) {
+      notice = document.createElement('p');
+      notice.dataset.packingNotice = '';
+      notice.setAttribute('role', 'alert');
+      button.before(notice);
+    }
+    if (!notice) return;
+    notice.textContent = message;
+    notice.hidden = !message;
+    if (message.includes('大口注文')) {
+      const link = document.createElement('a');
+      link.href = window.Shopify.routes.root + 'pages/contact';
+      link.textContent = 'お問い合わせ';
+      notice.append(' ', link);
+    }
+  }
+
+  const approved = new WeakSet();
+  const checking = new WeakSet();
+  document.addEventListener('submit', async event => {
+    const form = event.target;
+    const button = event.submitter;
+    if (button?.name !== 'checkout' || approved.delete(form)) return;
+    event.preventDefault();
+    if (checking.has(form)) return;
+    checking.add(form);
+    try {
+      const message = await checkCart();
+      display(button, message);
+      if (!message && button.isConnected && !button.disabled) {
+        approved.add(form);
+        form.requestSubmit(button);
+        approved.delete(form);
+      }
+    } catch {
+      display(button, 'カートを確認できませんでした。もう一度お試しください。');
+    } finally {
+      checking.delete(form);
+    }
+  }, true);
+</script>

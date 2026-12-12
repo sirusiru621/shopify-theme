@@ -322,5 +322,6 @@
     <script src="{{ 'grain-inventory.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'sales-window.js' | asset_url }}" defer="defer"></script>
     {{ 'sales-window.css' | asset_url | stylesheet_tag }}
+    {% render 'sisiri-packing' %}
   </body>
 </html>
