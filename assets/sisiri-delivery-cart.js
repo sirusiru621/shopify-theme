@@ -100,6 +100,48 @@ function shippingDate(item) {
 }
 
 
+// A shopper may select delivery before the window opens and leave the tab
+// open. Only re-read the app at a boundary. Never infer availability here.
+const firstShippingOpen = Date.parse('2026-12-30T10:00:00+09:00');
+const firstShippingClose = Date.parse('2027-01-05T12:00:00+09:00');
+const weekMs = 7 * dayMs;
+
+export function nextShippingBoundary(now) {
+  if (now < firstShippingOpen) return firstShippingOpen;
+  const elapsed = Math.floor((now - firstShippingOpen) / weekMs) * weekMs;
+  const cutoff = firstShippingClose + elapsed;
+  return now < cutoff ? cutoff : firstShippingOpen + elapsed + weekMs;
+}
+
+export function shippingWaitMessage(now = Date.now()) {
+  return now < firstShippingOpen
+    ? '次回は12月30日（水）午前10時から、1月6日（水）発送分の受付を予定しています。'
+    : '通常は水曜日の午前10時から翌週火曜日の正午までご注文いただけます。';
+}
+
+export function watchShippingWindow(domain, refresh) {
+  if (domain !== devStore) return () => {};
+  let boundary = nextShippingBoundary(Date.now());
+  let timer;
+  function check() {
+    clearTimeout(timer);
+    if (document.hidden) return;
+    const now = Date.now();
+    const due = now >= boundary;
+    if (due) boundary = nextShippingBoundary(now);
+    timer = setTimeout(check, Math.min(weekMs, boundary - now));
+    if (due) refresh();
+  }
+  document.addEventListener('visibilitychange', check);
+  window.addEventListener('pageshow', check);
+  check();
+  return () => {
+    clearTimeout(timer);
+    document.removeEventListener('visibilitychange', check);
+    window.removeEventListener('pageshow', check);
+  };
+}
+
 // During the development-store cutover the old server can still return
 // Thursday shipments. Only narrow the server's list, never create a slot.
 export function isCurrentShippingSlot(slot, domain) {

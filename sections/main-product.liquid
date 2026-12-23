@@ -2233,7 +2233,7 @@
       return this.isAllowedWeekday(date) && !this.isHoliday(date);
     }
 
-    async generateDateOptions() {
+    async generateDateOptions(isCurrentShippingSlot) {
       const grain = window.GrainInventory;
       const variantConfig = grain?.getVariantConfig?.(grain.getCurrentVariantId?.());
       const group = variantConfig?.group || container.dataset.scheduleGroup;
@@ -2246,7 +2246,6 @@
       if (!response.ok) throw new Error('発送枠を取得できませんでした');
       const payload = await response.json();
       if (!Array.isArray(payload.slots)) throw new Error('発送枠の形式が正しくありません');
-      const { isCurrentShippingSlot } = await import({{ 'sisiri-delivery-cart.js' | asset_url | json }});
       const options = [];
       payload.slots.filter(slot => isCurrentShippingSlot(slot, {{ shop.permanent_domain | json }})).forEach(slot => {
         const componentRows = slot.components || [];
@@ -2369,6 +2368,16 @@
 
   // 🧩 日付カード描画
   let shippingRequest = 0;
+  let stopShippingWatch;
+  function offerShippingRefresh() {
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'button button--secondary';
+    retry.textContent = '発送日を再確認する';
+    retry.style.cssText = 'margin-top:12px;min-height:44px;font-size:14px;';
+    retry.addEventListener('click', () => renderDateOptions());
+    dateOptionsContainer.firstElementChild.appendChild(retry);
+  }
   function setShippingMessage(message) {
     const method = document.querySelector('.method-btn[data-method="delivery"]');
     if (method) method.dataset.scheduleMessage = message;
@@ -2376,9 +2385,18 @@
     if (timeSelect) timeSelect.disabled = !!message;
     if (message) document.dispatchEvent(new CustomEvent('shippingSlotChange', {detail: null}));
   }
-  async function renderDateOptions() {
+  async function renderDateOptions(refresh = false) {
     if (!dateOptionsContainer) return;
     const request = ++shippingRequest;
+    const previous = refresh && dateManager.selectedDate;
+    const wasEarliest = earliestDeliveryOption?.getAttribute('aria-checked') === 'true';
+    if (refresh) {
+      closeNextDayDeliveryNotice();
+      for (const id of ['selectedDateTime', 'selectedSlotId']) {
+        const field = document.getElementById(id);
+        if (field) field.value = '';
+      }
+    }
     dateManager.selectedDate = null;
     if (selectionInfo) selectionInfo.style.display = 'none';
     if (hiddenDateField) hiddenDateField.value = '';
@@ -2393,14 +2411,24 @@
     }
     dateOptionsContainer.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:24px;">お届け可能日を確認しています…</div>';
     let options = [];
+    let schedule;
     try {
-      options = await dateManager.generateDateOptions();
+      schedule = await import({{ 'sisiri-delivery-cart.js' | asset_url | json }});
+      if (request !== shippingRequest) return;
+      if (!stopShippingWatch) {
+        stopShippingWatch = schedule.watchShippingWindow({{ shop.permanent_domain | json }}, () => {
+          if (!container.isConnected) return stopShippingWatch();
+          if (container.style.display !== 'none') renderDateOptions(true);
+        });
+      }
+      options = await dateManager.generateDateOptions(schedule.isCurrentShippingSlot);
       if (request !== shippingRequest) return;
     } catch (error) {
       if (request !== shippingRequest) return;
       console.error('[shipping-slots]', error);
       setShippingMessage('発送日を確認できません');
       dateOptionsContainer.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#c62828;border:2px solid #ffcdd2;background:#ffebee;"><p style="margin:0;font-size:14px;">現在、配送可能日を確認できません。時間をおいて再度お試しください。</p></div>';
+      offerShippingRefresh();
       return;
     }
     dateOptionsContainer.innerHTML = '';
@@ -2410,8 +2438,9 @@
       setShippingMessage('現在は配送を受け付けていません');
       dateOptionsContainer.innerHTML = `
         <div style="grid-column:1/-1;text-align:left;line-height:1.9;padding:18px;color:#354854;border:1px solid #cfdae1;background:#f5f8fa;">
-          <p style="margin:0;font-size:14px;">現在受付中の発送日はありません。{% assign sisiri_now = "now" | date: "%s" | plus: 0 %}{% assign sisiri_open = "2026-12-30T10:00:00+09:00" | date: "%s" | plus: 0 %}{% if sisiri_now < sisiri_open %}次回は12月30日（水）午前10時から、1月6日（水）発送分の受付を予定しています。{% else %}通常は水曜日の午前10時から翌週火曜日の正午までご注文いただけます。{% endif %}</p>
+          <p style="margin:0;font-size:14px;">現在受付中の発送日はありません。${schedule.shippingWaitMessage()}</p>
         </div>`;
+      offerShippingRefresh();
       return;
     }
 
@@ -2442,6 +2471,23 @@
       earliestDeliveryOption.onclick = () => selectDate(firstOption, earliestDeliveryOption, true, true);
     }
     dateManager.selectedTime = timeSelect?.value || '指定なし';
+    if (previous) {
+      // Keep a still-valid choice, including a manual opening. A closed
+      // shipment must not turn into a different order without a new choice.
+      const index = options.findIndex(o => o.slotId === previous.slotId && o.dateKey === previous.dateKey);
+      if (index >= 0) {
+        const useEarliest = wasEarliest && index === 0;
+        const card = useEarliest ? earliestDeliveryOption : dateOptionsContainer.querySelectorAll('.date-card')[index];
+        selectDate(options[index], card, false, useEarliest);
+      } else {
+        document.dispatchEvent(new CustomEvent('shippingSlotChange', { detail: null }));
+        const notice = document.createElement('p');
+        notice.style.gridColumn = '1 / -1';
+        notice.textContent = '選択していた発送分の受付が終了しました。お届け日を選び直してください。';
+        dateOptionsContainer.prepend(notice);
+      }
+      return;
+    }
     if (firstOption && firstCard && earliestDeliveryOption) {
       selectDate(firstOption, earliestDeliveryOption, false, true);
     } else if (firstOption && firstCard) {
@@ -2525,6 +2571,8 @@
       renderDateOptions();
     } else {
       ++shippingRequest;
+      stopShippingWatch?.();
+      stopShippingWatch = null;
       container.style.display = 'none';
       dateManager.selectedDate = null;
       dateManager.selectedTime = timeSelect?.value || '指定なし';
