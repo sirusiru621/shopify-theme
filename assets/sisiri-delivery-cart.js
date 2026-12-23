@@ -101,6 +101,12 @@ export function deliveryCartError(items, cartons, packingError) {
 
 // Do not infer pickup from the shopper's free text. Check that the selected
 // item really is non-shippable in Shopify, including carts saved before rollout.
+function normalizePickupDay(raw) {
+  const parts = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:\s|$)/.exec(String(raw || ''));
+  if (!parts) return '';
+  return [parts[1], parts[2].padStart(2,'0'), parts[3].padStart(2,'0')].join('-');
+}
+
 export function pickupCartError(items) {
   let pickupDay = '';
   let hasMainItem = false;
@@ -115,12 +121,14 @@ export function pickupCartError(items) {
       if (item.requires_shipping !== false || p._grain_stock_method === 'delivery' || p._grain_shipping_date) {
         return '店舗受け取りの設定を確認できません。該当商品を削除し、商品ページからもう一度お選びください。';
       }
-      const day = p._grain_pickup_date || p['希望日時']?.split(' ')[0]?.replaceAll('/', '-');
-      if (!day || !p['希望日時'] || ((p._sisiri_schedule_group || p._grain_inventory_enabled === 'true') && !p._grain_pickup_slot_id)) {
+      const day = normalizePickupDay(p._grain_pickup_date || p['希望日時']);
+      if (!day || normalizePickupDay(p['希望日時']) !== day || ((p._sisiri_schedule_group || p._grain_inventory_enabled === 'true') && !p._grain_pickup_slot_id)) {
         return '商品ページで店舗受け取りの日時を選び直してください。';
       }
       if (pickupDay && pickupDay !== day) return '受取日が異なる商品は、受取日ごとに分けてご注文ください。';
       pickupDay = day;
+    } else if (p._sisiri_schedule_group && (!p._grain_shipping_slot_id || !p._grain_shipping_date || !p._grain_delivery_date)) {
+      return '商品ページで発送日を選び直してください。';
     } else if (item.variant_title === '店舗受け取り専用' ||
                ((p._sisiri_method_required || p._grain_stock_method === 'delivery') && item.requires_shipping === false)) {
       return '商品ページでお受け取り方法を選び直してください。';

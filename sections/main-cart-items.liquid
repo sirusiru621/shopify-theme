@@ -11,6 +11,13 @@
     padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
   }
 
+  @media screen and (max-width: 749px) {
+    .cart-item__details dl .product-option { margin-block: 6px; }
+    .cart-item__details dl .product-option dt, .cart-item__details dl .product-option dd { display: block; margin: 0; }
+    .cart-item__details dl .product-option dt { font-size: 12px; }
+    .cart-item__details dl .product-option dd { overflow-wrap: anywhere; color: rgb(var(--color-foreground)); }
+    .cart-item__details dl .product-option dt::after { content: none; }
+  }
   @media screen and (min-width: 750px) {
     .section-{{ section.id }}-padding {
       padding-top: {{ section.settings.padding_top }}px;
@@ -155,14 +162,14 @@
       and property_key != '下記タブよりご希望の日時をお選びください'
   -%}
     <div class="product-option">
-      <dt>{{ property.first }}:</dt>
+      <dt>{{ property.first | escape }}:</dt>
       <dd>
         {%- if property.last contains '/uploads/' -%}
-          <a href="{{ property.last }}" class="link" target="_blank">
+          <a href="{{ property.last | escape }}" class="link" target="_blank">
             {{ property.last | split: '/' | last }}
           </a>
         {%- else -%}
-          {{ property.last }}
+          {{ property.last | escape }}
         {%- endif -%}
       </dd>
     </div>

@@ -1300,7 +1300,7 @@
         if (methodField) methodField.value = appState.selectedMethod === 'pickup' ? '店舗受け取り' : 'オンライン配送';
         if (dateTimeField) {
           const cleanTime = dateInfo.time.replace(/^受け取り時間：/, '').trim();
-          dateTimeField.value = `${dateInfo.date.toLocaleDateString('ja-JP')} ${cleanTime}`;
+          dateTimeField.value = `${dateInfo.date.toLocaleDateString('ja-JP', {year:'numeric', month:'2-digit', day:'2-digit'})} ${cleanTime}`;
         }
         if (slotIdField) slotIdField.value = dateInfo.id;
 
@@ -1734,7 +1734,7 @@
 }
 
 .delivery-schedule-heading {
-  font-size: 1.1rem;
+  font-size: 18px;
   font-weight: 600;
   color: {{ block.settings.primary_color | default: '#007bff' }};
   margin-bottom: 16px;
@@ -1745,7 +1745,7 @@
 /* 日付選択エリア */
 .delivery-schedule-picker .date-selection-area {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 168px), 1fr));
   gap: 14px;
   margin-bottom: 20px;
 }
@@ -1795,10 +1795,11 @@
 }
 
 .delivery-schedule-picker .date-card.selected {
-  background: #B3B6BC!important;
-  box-shadow: 0 6px 20px rgba(0, 123, 255, 0.4);
-  animation: glow 0.6s ease;
-  transform: translateY(-6px) scale(1.02);
+  background: #315970 !important;
+  border-color: #315970;
+  box-shadow: none;
+  animation: none;
+  transform: none;
   opacity: 1;
 }
 
@@ -1811,7 +1812,7 @@
 /* 選択済みマークの強調 */
 .delivery-schedule-picker .date-card.selected .date-card-status {
   font-weight: 700;
-  font-size: 0.8rem;
+  font-size: 13px;
 }
 
 @keyframes glow {
@@ -1827,18 +1828,18 @@
 }
 
 .delivery-schedule-picker .date-card-date {
-  font-size: 0.9rem;
+  font-size: 15px;
   font-weight: 600;
   margin-bottom: 4px;
 }
 
 .delivery-schedule-picker .date-card-day {
-  font-size: 0.85rem;
-  opacity: 0.8;
+  font-size: 14px;
+  opacity: 1;
 }
 
 .delivery-schedule-picker .date-card-status {
-  font-size: 0.75rem;
+  font-size: 13px;
   margin-top: 6px;
   font-weight: 500;
 }
@@ -1852,7 +1853,7 @@
 }
 
 .delivery-schedule-field label {
-  font-size: 0.95rem;
+  font-size: 16px;
   font-weight: 500;
   color: {{ block.settings.text_color | default: '#333333' }};
 }
@@ -1862,7 +1863,7 @@
   background-color: #fff;
   border: 2px solid {{ block.settings.border_color | default: '#e0e6ed' }};
   border-radius: 0;
-  font-size: 0.95rem;
+  font-size: 16px;
   padding: 12px 16px;
   background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 20 20'%3E%3Cpath fill='%23333' d='M5.516 7.548l4.484 4.484 4.484-4.484a.75.75 0 111.06 1.06l-5.014 5.015a.75.75 0 01-1.06 0L4.456 8.608a.75.75 0 111.06-1.06z'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
@@ -1889,13 +1890,13 @@
 
 .delivery-schedule-picker .selection-info-text {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 15px;
   color: {{ block.settings.text_color | default: '#333333' }};
 }
 
 /* 注意文 */
 .delivery-cutoff-notice {
-  font-size: 0.85rem;
+  font-size: 14px;
   color: #777;
   border-top: 1px dashed {{ block.settings.border_color | default: '#e0e6ed' }};
   padding-top: 12px;
@@ -1914,7 +1915,7 @@
   border-radius: 6px;
   background: #f6f9fc;
   color: #263746;
-  font-size: 0.9rem;
+  font-size: 15px;
   line-height: 1.55;
 }
 
@@ -1927,7 +1928,7 @@
   border-radius: 50%;
   background: #2f6f9f;
   color: #fff;
-  font-size: 0.82rem;
+  font-size: 14px;
   font-weight: 700;
   font-style: normal;
 }
@@ -1939,7 +1940,7 @@
 
 .delivery-schedule-description__content strong {
   color: #1e5278;
-  font-size: 0.95rem;
+  font-size: 16px;
 }
 
 .earliest-delivery-option[hidden] {
@@ -1981,7 +1982,7 @@
   border: 2px solid #9aabba;
   border-radius: 50%;
   color: transparent;
-  font-size: 0.82rem;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -2003,13 +2004,13 @@
 
 .earliest-delivery-option__content span {
   color: #526573;
-  font-size: 0.85rem;
+  font-size: 14px;
 }
 
 .delivery-date-options-label {
   margin: 0 0 10px;
   color: #344957;
-  font-size: 0.9rem;
+  font-size: 15px;
   font-weight: 600;
 }
 
@@ -2061,7 +2062,7 @@
 }
 
 .next-day-delivery-notice__body {
-  font-size: 0.95rem;
+  font-size: 16px;
   line-height: 1.75;
 }
 
@@ -2075,7 +2076,7 @@
 }
 
 .next-day-delivery-notice__note {
-  font-size: 0.88rem;
+  font-size: 14px;
   color: #555;
   margin-top: 18px !important;
 }
@@ -2421,11 +2422,11 @@
   // 💾 選択内容更新
   function updateSelection() {
     if (dateManager.selectedDate && dateManager.selectedTime) {
-      const timeLabel = timeSelect.options[timeSelect.selectedIndex].text;
+      const timeLabel = timeSelect?.selectedOptions[0]?.text || '指定なし';
       const display = `${dateManager.selectedDate.formatted} ${timeLabel}`;
       if (selectedDisplay) selectedDisplay.textContent = display;
       if (selectionInfo) selectionInfo.style.display = 'block';
-      if (hiddenDateField) hiddenDateField.value = `${dateManager.selectedDate.formatted} ${dateManager.selectedTime}`;
+      if (hiddenDateField) hiddenDateField.value = dateManager.selectedDate.formatted;
       if (hiddenSlotField) hiddenSlotField.value = dateManager.selectedDate.slotId;
       if (hiddenShippingDateField) hiddenShippingDateField.value = dateManager.selectedDate.shipDate;
       if (hiddenGrainDeliveryDateField) hiddenGrainDeliveryDateField.value = dateManager.selectedDate.dateKey;

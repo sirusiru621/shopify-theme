@@ -571,7 +571,8 @@
       
       // 見積もり表示の更新
       this.renderEstimateItems(selectedItems, estimateItems);
-      this.updateTotalAmount(totalPrice, totalAmount);
+      const needsQuote = selectedItems.some(item => !(item.unitPrice > 0));
+      this.updateTotalAmount(needsQuote ? null : totalPrice, totalAmount);
       
       console.log('💰 見積もり更新完了:', { selectedItems: selectedItems.length, totalPrice });
     }
@@ -590,9 +591,9 @@
       }
       
       const itemsHtml = items.map((item, index) => {
-        const priceDisplay = item.totalPrice > 0 
+        const priceDisplay = item.unitPrice > 0 
           ? `¥${formatPrice(item.totalPrice)}`
-          : 'お見積もり';
+          : '要見積もり';
         
         let noshiDisplay = '熨斗なし';
         if (item.noshi === 'あり') {
@@ -617,7 +618,7 @@
      * 合計金額の更新
      */
     updateTotalAmount(total, element) {
-      const formattedTotal = total > 0 ? `¥${formatPrice(total)}` : '¥0';
+      const formattedTotal = total === null ? '要見積もり' : total > 0 ? `¥${formatPrice(total)}` : '¥0';
       element.textContent = formattedTotal;
       
       // アニメーション効果
@@ -806,7 +807,7 @@
     addEstimateToFormData() {
       const totalAmount = document.querySelector(`#total-amount-${this.sectionId}`);
       if (totalAmount) {
-        const estimateField = document.createElement('input');
+        const estimateField = this.form.querySelector('input[name="contact[estimated_total]"]') || document.createElement('input');
         estimateField.type = 'hidden';
         estimateField.name = 'contact[estimated_total]';
         estimateField.value = totalAmount.textContent;
