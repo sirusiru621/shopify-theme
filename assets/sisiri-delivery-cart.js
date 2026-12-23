@@ -12,7 +12,9 @@ const deliveryCartons = new Map([
   [9808226025755, 'kitano-okurimono-large'],
 ]);
 
-const boroProductId = 9808226484507;
+// Only the shipping listings. The development listing stays in draft until
+// its schedule and outer packaging have been confirmed.
+const boroProductIds = new Set([9808226484507, 8282059276335]);
 const boroLimit = 18;
 
 function shippingDate(item) {
@@ -88,12 +90,12 @@ export function deliveryCartError(items, cartons, packingError) {
     if (item.properties?._grain_stock_method === 'pickup') continue;
     const productId = Number(item.product_id);
     const handle = deliveryCartons.get(productId) || item.handle;
-    if (productId !== boroProductId && !knownHandles.has(handle)) continue;
+    if (!boroProductIds.has(productId) && !knownHandles.has(handle)) continue;
     const rawDate = item.properties?._grain_shipping_date || item.variant_title || '';
     const year = String(rawDate).normalize('NFKC').match(/(\d{4})[-年]/)?.[1];
     if (year && orderYear && year !== orderYear) return '発送日が異なる商品は、発送日ごとに分けてご注文ください。';
     if (year) orderYear = year;
-    if (productId === boroProductId) {
+    if (boroProductIds.has(productId)) {
       const date = shippingDate(item);
       if (!date) return '商品ページで発送日を選び直してください。';
       if (boroDate && date !== boroDate) return '発送日が異なる商品は、発送日ごとに分けてご注文ください。';
