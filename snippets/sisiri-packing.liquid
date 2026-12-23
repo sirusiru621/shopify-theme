@@ -2,17 +2,16 @@
 (() => {
   const moduleUrl = {{ 'sisiri-packing.js' | asset_url | json }};
 
+  const deliveryUrl = {{ 'sisiri-delivery-cart.js' | asset_url | json }};
   async function checkCart() {
-    const { packingError } = await import(moduleUrl);
+    const [{ cartons, packingError }, { deliveryCartError, shippingWindowError, pickupCartError, inventoryError }] = await Promise.all([
+      import(moduleUrl), import(deliveryUrl)
+    ]);
     const response = await fetch({{ routes.cart_url | append: '.js' | json }}, {cache: 'no-store'});
     if (!response.ok) throw new Error('Cart unavailable');
     const cart = await response.json();
-    return packingError(cart.items.map(item => ({
-      handle: item.handle,
-      quantity: item.quantity,
-      method: item.properties?._grain_stock_method,
-      shippingDate: item.properties?._grain_shipping_date
-    })));
+    return pickupCartError(cart.items) || deliveryCartError(cart.items, cartons, packingError)
+      || await shippingWindowError(cart.items) || await inventoryError(cart.items);
   }
 
   function display(button, message) {
@@ -34,6 +33,14 @@
     }
   }
 
+  let revision = 0;
+  document.addEventListener('sisiri:cart-changed', () => {
+    revision++;
+    for (const notice of document.querySelectorAll('[data-packing-notice]')) {
+      notice.hidden = true;
+      notice.textContent = '';
+    }
+  });
   const approved = new WeakSet();
   const checking = new WeakSet();
   async function validate(event) {
@@ -45,7 +52,13 @@
     if (checking.has(button)) return;
     checking.add(button);
     try {
+      const snapshot = revision;
+      if (document.querySelector('.cart__items--disabled')) {
+        display(button, '数量を更新しています。更新後にもう一度お試しください。');
+        return;
+      }
       const message = await checkCart();
+      if (revision !== snapshot || document.querySelector('.cart__items--disabled')) return;
       display(button, message);
       if (!message && button.isConnected && !button.disabled) {
         approved.add(button);

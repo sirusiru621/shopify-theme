@@ -95,7 +95,7 @@
             "max_days": 6,
             "cutoff_time": "15:00",
             "show_cutoff_notice": true,
-            "cutoff_notice_text": "【北海道・中四国・九州・沖縄へ配送の場合】<br>\nお届け日指定のない場合は最短で木曜日発送の翌々日（土曜日）に到着します。<br>\n【それ以外の地域へ配送の場合】<br>\nお届け日指定のない場合は最短で木曜日発送の翌日（金曜日）に到着します。<br>\n※天候などにより変更となる場合がございますことをご了承ください。",
+            "cutoff_notice_text": "【北海道・中四国・九州・沖縄へ配送の場合】<br>\nお届け日指定のない場合は最短で発送日の翌々日に到着します。<br>\n【それ以外の地域へ配送の場合】<br>\nお届け日指定のない場合は最短で発送日の翌日に到着します。<br>\n※天候などにより変更となる場合がございますことをご了承ください。",
             "bg_color": "#ffffff",
             "text_color": "#333333",
             "border_color": "#e0e6ed",
@@ -124,7 +124,7 @@
         "buy_buttons": {
           "type": "buy_buttons",
           "settings": {
-            "show_dynamic_checkout": true,
+            "show_dynamic_checkout": false,
             "show_gift_card_recipient": false
           }
         },

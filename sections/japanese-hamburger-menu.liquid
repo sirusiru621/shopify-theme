@@ -515,7 +515,11 @@
   endfor
 -%}
 
-<{% if section.settings.sticky_header_type != 'none' %}sticky-header data-sticky-type="{{ section.settings.sticky_header_type }}"{% else %}div{% endif %} class="header-wrapper color-{{ section.settings.color_scheme }} gradient{% if section.settings.show_line_separator %} header-wrapper--border-bottom{% endif %}">
+{% assign wrapper_tag = 'div' %}
+{% if section.settings.sticky_header_type != 'none' %}
+  {% assign wrapper_tag = 'sticky-header' %}
+{% endif %}
+<{{ wrapper_tag }}{% if wrapper_tag == 'sticky-header' %} data-sticky-type="{{ section.settings.sticky_header_type }}"{% endif %} class="header-wrapper color-{{ section.settings.color_scheme }} gradient{% if section.settings.show_line_separator %} header-wrapper--border-bottom{% endif %}">
   {%- liquid
     assign social_links = false
     assign localization_forms = false
@@ -738,7 +742,7 @@
       </a>
     </div>
   </header>
-</{% if section.settings.sticky_header_type != 'none' %}sticky-header{% else %}div{% endif %}>
+</{{ wrapper_tag }}>
 
 {%- comment -%} Japanese Menu HTML {%- endcomment -%}
 {%- if section.settings.enable_japanese_menu -%}

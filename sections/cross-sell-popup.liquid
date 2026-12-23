@@ -26,7 +26,7 @@
     
     <!-- ヘッダー部分 -->
     <div class="cross-sell-header">
-      <button type="button" class="cross-sell-close" data-close-popup aria-label="{{ 'general.accessibility.close' | t }}">
+      <button type="button" class="cross-sell-close" data-close-popup aria-label="{{ 'accessibility.close' | t }}">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -65,10 +65,7 @@
 
     <!-- アクションボタン -->
     <div class="cross-sell-actions">
-      <button type="button" class="checkout-btn" onclick="window.location.href='/checkout'">
-        {{ section.settings.checkout_text | default: 'Checkout' }}
-      </button>
-      <button type="button" class="view-cart-btn" data-close-popup onclick="window.location.href='/cart'">
+      <button type="button" class="view-cart-btn" data-close-popup onclick="window.location.href='{{ routes.cart_url }}'">
         {{ section.settings.view_cart_text | default: 'View Cart' }}
       </button>
     </div>

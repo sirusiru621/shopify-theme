@@ -164,7 +164,7 @@
             "max_days": 3,
             "cutoff_time": "10:00",
             "show_cutoff_notice": true,
-            "cutoff_notice_text": "毎週木曜日発送です。お届け希望日は金曜日〜日曜日からお選びいただけます。",
+            "cutoff_notice_text": "通常配送は毎週水曜日に発送いたします。お届け希望日は表示された候補からお選びください。",
             "bg_color": "#ffffff",
             "text_color": "#333333",
             "border_color": "#e0e6ed",
@@ -193,14 +193,14 @@
         "buy_buttons": {
           "type": "buy_buttons",
           "settings": {
-            "show_dynamic_checkout": true,
+            "show_dynamic_checkout": false,
             "show_gift_card_recipient": false
           }
         },
         "31044696-b263-4ab1-972b-7ae2970a7d69": {
           "type": "text",
           "settings": {
-            "text": "<p>※毎週木曜日24時を過ぎたご注文は翌々週のご対応となります。</p>",
+            "text": "<p>※ご注文の際は、対象の発送日をご確認ください。</p>",
             "text_style": "uppercase"
           }
         },

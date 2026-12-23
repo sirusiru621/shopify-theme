@@ -1,0 +1,173 @@
+// These IDs identify the delivery listings. Pickup listings have separate IDs.
+const deliveryCartons = new Map([
+  [9808226812187, 'yukimochi001'],
+  [9808226844955, 'yukimochi002'],
+  [9808226746651, 'yukimochi003'],
+  [9808226418971, 'ryuhyo-kan-kamibako'],
+  [9808226189595, 'dorayaki-2-6pcs'],
+  [9808226156827, 'dorayaki-2-12'],
+  [9808227238171, 'sekketo-small'],
+  [9808226877723, 'sekketo-large'],
+  [9808226091291, 'kitano-okurimono-small-kitano-okurimono-small'],
+  [9808226025755, 'kitano-okurimono-large'],
+]);
+
+const boroProductId = 9808226484507;
+const boroLimit = 18;
+
+function shippingDate(item) {
+  const selected = item.properties?._grain_shipping_date;
+  if (selected) {
+    const iso = String(selected).match(/^\d{4}-(\d{2})-(\d{2})$/);
+    if (iso) return '-' + Number(iso[1]) + '-' + Number(iso[2]);
+    return '';
+  }
+  const options = (item.options_with_values || []).map(option => option.value);
+  for (const value of [...options, item.variant_title || '']) {
+    const match = String(value).normalize('NFKC').match(
+      /(?:(\d{4})年)?\s*(\d{1,2})月\s*(\d{1,2})日\s*(?:\([日月火水木金土](?:曜日)?\))?\s*発送/
+    );
+    if (match) return ['', Number(match[2]), Number(match[3])].join('-');
+  }
+  return '';
+}
+
+
+// The cart may have been open since before the cutoff. Use the app's current
+// slots rather than the shopper's clock, including any manual overrides.
+export async function shippingWindowError(items) {
+  const requested = new Map();
+  for (const { properties } of items) {
+    if (!properties?._grain_shipping_slot_id && !properties?._grain_pickup_slot_id) continue;
+    const group = properties._grain_inventory_group || properties._sisiri_schedule_group || properties._grain_shipping_slot_id?.split(':')[0];
+    if (!group) return '商品ページで発送日を選び直してください。';
+    const method = properties._grain_stock_method === 'pickup' ? 'pickup' : 'shipping';
+    const key = method + ':' + group;
+    if (!requested.has(key)) requested.set(key, {method,group,rows:[]});
+    requested.get(key).rows.push(properties);
+  }
+  const results = await Promise.all(Array.from(requested.values(), async ({method,group,rows}) => {
+    const url = '/apps/mochi/' + method + '-slots?group=' + encodeURIComponent(group);
+    const response = await fetch(url, { cache: 'no-store', credentials: 'same-origin' });
+    if (!response.ok) throw new Error('Shipping schedule unavailable');
+    const { slots } = await response.json();
+    if (method === 'pickup') return rows.every(row => slots.some(slot =>
+      slot.id === row._grain_pickup_slot_id && slot.pickup_date === row._grain_pickup_date));
+    return rows.every(row => slots.some(slot =>
+      slot.id === row._grain_shipping_slot_id && slot.ship_date === row._grain_shipping_date &&
+      slot.delivery_dates.includes(row._grain_delivery_date)));
+  }));
+  if (results.every(Boolean)) return '';
+  if (Array.from(requested.values()).some((entry,i) => entry.method === 'pickup' && !results[i])) {
+    return '選択した受取日は受付を終了しました。商品ページで別の受取日をお選びください。';
+  }
+  return '選択した発送分は現在ご注文いただけません。商品ページでお届け日を選び直してください。';
+}
+
+export function deliveryCartError(items, cartons, packingError) {
+  const knownHandles = new Set(cartons.flatMap(carton => carton[4]));
+  const frozenHandles = new Set(cartons.filter(carton => carton[0] === 'frozen').flatMap(carton => carton[4]));
+  const lines = [];
+  let boroQuantity = 0;
+  let boroDate = '';
+  let orderYear = '';
+  for (const item of items) {
+    if (item.properties?._grain_stock_method === 'pickup') continue;
+    const productId = Number(item.product_id);
+    const handle = deliveryCartons.get(productId) || item.handle;
+    if (productId !== boroProductId && !knownHandles.has(handle)) continue;
+    const rawDate = item.properties?._grain_shipping_date || item.variant_title || '';
+    const year = String(rawDate).normalize('NFKC').match(/(\d{4})[-年]/)?.[1];
+    if (year && orderYear && year !== orderYear) return '発送日が異なる商品は、発送日ごとに分けてご注文ください。';
+    if (year) orderYear = year;
+    if (productId === boroProductId) {
+      const date = shippingDate(item);
+      if (!date) return '商品ページで発送日を選び直してください。';
+      if (boroDate && date !== boroDate) return '発送日が異なる商品は、発送日ごとに分けてご注文ください。';
+      boroDate = date;
+      boroQuantity += item.quantity;
+      continue;
+    }
+    lines.push({handle, quantity: item.quantity, shippingDate: shippingDate(item)});
+  }
+  const error = packingError(lines);
+  if (error || !boroQuantity) return error;
+  if (lines.some(line => line.shippingDate !== boroDate)) return '発送日が異なる商品は、発送日ごとに分けてご注文ください。';
+  if (boroQuantity > boroLimit) return 'ぼうろは1注文18個までです。数量を減らすか、大口注文としてお問い合わせください。';
+  // Preview only: mixed ambient orders need the outside dimensions of the shipping unit.
+  if (lines.some(line => !frozenHandles.has(line.handle))) return 'ぼうろと他の常温商品の同梱についてはお問い合わせください。';
+  return '';
+}
+
+// Do not infer pickup from the shopper's free text. Check that the selected
+// item really is non-shippable in Shopify, including carts saved before rollout.
+export function pickupCartError(items) {
+  let pickupDay = '';
+  let hasMainItem = false;
+  let hasPickup = false;
+  for (const item of items) {
+    const p = item.properties || {};
+    if (p._sisiri_shipping_accessory || item.handle === 'noshi-fee' || item.handle?.startsWith('paper-bag-')) continue;
+    hasMainItem = true;
+    const pickup = p._grain_stock_method === 'pickup' || p['配送方法'] === '店舗受け取り';
+    if (pickup) {
+      hasPickup = true;
+      if (item.requires_shipping !== false || p._grain_stock_method === 'delivery' || p._grain_shipping_date) {
+        return '店舗受け取りの設定を確認できません。該当商品を削除し、商品ページからもう一度お選びください。';
+      }
+      const day = p._grain_pickup_date || p['希望日時']?.split(' ')[0]?.replaceAll('/', '-');
+      if (!day || !p['希望日時'] || ((p._sisiri_schedule_group || p._grain_inventory_enabled === 'true') && !p._grain_pickup_slot_id)) {
+        return '商品ページで店舗受け取りの日時を選び直してください。';
+      }
+      if (pickupDay && pickupDay !== day) return '受取日が異なる商品は、受取日ごとに分けてご注文ください。';
+      pickupDay = day;
+    } else if (item.variant_title === '店舗受け取り専用' ||
+               ((p._sisiri_method_required || p._grain_stock_method === 'delivery') && item.requires_shipping === false)) {
+      return '商品ページでお受け取り方法を選び直してください。';
+    }
+  }
+  if (items.length && !hasMainItem) return '紙袋・のしは商品と一緒にご注文ください。';
+  if (hasPickup && items.some(i => i.requires_shipping && i.properties?._sisiri_shipping_accessory)) {
+    return '付属品の配送設定が古くなっています。紙袋・のしを追加し直してください。';
+  }
+  return '';
+}
+
+function parseRecipe(raw) {
+  if (!raw) return {};
+  const recipe = typeof raw === 'string' ? JSON.parse(raw.replace(/&quot;|&#34;|&#x22;/gi, '"')) : raw;
+  if (!recipe || Array.isArray(recipe) || typeof recipe !== 'object') throw new Error('Invalid recipe');
+  return recipe;
+}
+
+// Rebuild quantities after every AJAX edit. The application checks the sum of
+// all lines sharing a slot (including different box sizes and recipes).
+export async function inventoryError(items) {
+  const checks = [];
+  for (const item of items) {
+    const p = item.properties || {};
+    if (p._grain_inventory_enabled !== 'true') continue;
+    const method = p._grain_stock_method;
+    const groupName = p._grain_inventory_group;
+    const unitsPerItem = Number(p._grain_units_per_item);
+    if (!groupName || !Number.isSafeInteger(unitsPerItem) || unitsPerItem < 1 ||
+        !['pickup','delivery'].includes(method) ||
+        !(method === 'pickup' ? p._grain_pickup_slot_id : p._grain_shipping_slot_id)) {
+      return '受取日時を確認できません。商品ページで選び直してください。';
+    }
+    checks.push({groupName,method,unitsPerItem,quantity:item.quantity,
+      shippingSlotId:p._grain_shipping_slot_id, shippingDate:p._grain_shipping_date, deliveryDate:p._grain_delivery_date,
+      pickupSlotId:p._grain_pickup_slot_id, pickupDate:p._grain_pickup_date,
+      componentUnits:parseRecipe(p._grain_component_units)});
+  }
+  if (!checks.length) return '';
+  const response = await fetch('/apps/mochi/grain-stock/check', {
+    method:'POST', headers:{'Content-Type':'application/json'}, credentials:'same-origin',
+    body:JSON.stringify({items:checks})
+  });
+  if (!response.ok) throw new Error('Stock unavailable');
+  const result = await response.json();
+  if (result.allAvailable === true) return '';
+  return '現在の在庫・受付状況ではご注文いただけません。数量または受取日時を変更してください。';
+}
+

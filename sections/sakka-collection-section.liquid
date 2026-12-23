@@ -681,7 +681,7 @@ Artist Collection Template Section
                  {% endif %}>
               
               {% if block.settings.banner_image != blank %}
-                <img 
+                <img width="{{ block.settings.banner_image.width }}" height="{{ block.settings.banner_image.height }}" 
                   src="{{ block.settings.banner_image | image_url: width: 1200 }}"
                   srcset="{{ block.settings.banner_image | image_url: width: 600 }} 600w,
                           {{ block.settings.banner_image | image_url: width: 1200 }} 1200w,
@@ -752,7 +752,7 @@ Artist Collection Template Section
               {% endif %}
                 
                 {% if block.settings.column_image != blank %}
-                  <img 
+                  <img width="{{ block.settings.column_image.width }}" height="{{ block.settings.column_image.height }}" 
                     src="{{ block.settings.column_image | image_url: width: 800 }}"
                     srcset="{{ block.settings.column_image | image_url: width: 400 }} 400w,
                             {{ block.settings.column_image | image_url: width: 800 }} 800w"

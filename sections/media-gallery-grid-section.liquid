@@ -55,7 +55,7 @@
                     {% endif %}
                     
                     {% if image %}
-                      <img 
+                      <img width="{{ image.width }}" height="{{ image.height }}" 
                         src="{{ image | image_url: width: 800 }}"
                         srcset="{{ image | image_url: width: 400 }} 400w,
                                 {{ image | image_url: width: 600 }} 600w,

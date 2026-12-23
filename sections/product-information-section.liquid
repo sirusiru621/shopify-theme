@@ -4,7 +4,7 @@
     <!-- Hero Image with Overlay Text -->
     <div class="hero-image-wrapper">
       {% if section.settings.hero_image %}
-        <img 
+        <img width="{{ section.settings.hero_image.width }}" height="{{ section.settings.hero_image.height }}" 
           src="{{ section.settings.hero_image | image_url: width: 1920 }}"
           srcset="{{ section.settings.hero_image | image_url: width: 600 }} 600w,
                   {{ section.settings.hero_image | image_url: width: 1200 }} 1200w,
@@ -40,7 +40,7 @@
         <!-- Product Image -->
         <div class="product-image-section">
           {% if section.settings.product_image %}
-            <img 
+            <img width="{{ section.settings.product_image.width }}" height="{{ section.settings.product_image.height }}" 
               src="{{ section.settings.product_image | image_url: width: 600 }}"
               srcset="{{ section.settings.product_image | image_url: width: 300 }} 300w,
                       {{ section.settings.product_image | image_url: width: 600 }} 600w,

@@ -93,6 +93,14 @@ Validates grain inventory for cart line items.
       var groupTotals = {};
       if (!items.length) return;
       var validationState = 'checking';
+      // Cart quantities change through AJAX. The final check always uses the latest cart.
+      let stale = false;
+      document.addEventListener('sisiri:cart-changed', function() {
+        stale = true;
+        validationState = 'valid';
+        noticeEl.hidden = true;
+        if (window.SalesWindow?.status?.open !== false && !document.querySelector('cart-items.is-empty')) setCheckoutEnabled(true);
+      });
 
       var getCheckoutButtons = function() {
         return document.querySelectorAll(
@@ -179,6 +187,7 @@ Validates grain inventory for cart line items.
         if (!res.ok) throw new Error('grain stock check failed');
         return res.json();
       }).then(function(result) {
+        if (stale) return;
         if (result.allAvailable === false) {
           // どの受取方法が何粒不足しているかを明示する（汎用文言だと別商品のせいと誤解されるため）
           var labelOf = function(m) { return m === 'pickup' ? '店頭受け取り' : '配送'; };
@@ -205,6 +214,7 @@ Validates grain inventory for cart line items.
           setCheckoutEnabled(true);
         }
       }).catch(function() {
+        if (stale) return;
         showValidationError('在庫を確認できませんでした。ページを再読み込みして、もう一度お試しください。');
       });
     })();

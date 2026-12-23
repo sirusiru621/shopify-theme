@@ -1170,7 +1170,13 @@
                 </div>
 
                 <small class="tax-note caption-large rte">
-                  {%- if cart.taxes_included and shop.shipping_policy.body != blank -%}
+                  {%- if cart.requires_shipping == false and cart.item_count > 0 -%}
+                    {%- assign has_store_pickup = false -%}
+                    {%- for item in cart.items -%}
+                      {%- if item.properties._grain_stock_method == 'pickup' -%}{%- assign has_store_pickup = true -%}{%- endif -%}
+                    {%- endfor -%}
+                    {% if cart.taxes_included %}税込　{% endif %}{% if has_store_pickup %}店舗受け取りの送料は0円です。{% endif %}
+                  {%- elsif cart.taxes_included and shop.shipping_policy.body != blank -%}
                     {{ 'sections.cart.taxes_included_and_shipping_policy_html' | t: link: shop.shipping_policy.url }}
                   {%- elsif cart.taxes_included -%}
                     {{ 'sections.cart.taxes_included_but_shipping_at_checkout' | t }}
@@ -1204,18 +1210,6 @@
                 </button>
               </div>
 
-              {%- assign has_grain_inventory_items = false -%}
-              {%- for item in cart.items -%}
-                {%- if item.properties._grain_inventory_enabled == 'true' -%}
-                  {%- assign has_grain_inventory_items = true -%}
-                  {%- break -%}
-                {%- endif -%}
-              {%- endfor -%}
-              {%- if additional_checkout_buttons and has_grain_inventory_items == false -%}
-                <div class="cart__dynamic-checkout-buttons additional-checkout-buttons">
-                  {{ content_for_additional_checkout_buttons }}
-                </div>
-              {%- endif -%}
           {%- endcase -%}
         {% endfor %}
 

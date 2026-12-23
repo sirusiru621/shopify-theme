@@ -268,7 +268,7 @@
                 <div class="enhanced-custom-card">
                   {%- if block.settings.custom_image -%}
                     <div class="enhanced-custom-card__media">
-                      <img src="{{ block.settings.custom_image | image_url: width: 535 }}" alt="{{ block.settings.custom_image.alt | escape }}" class="enhanced-custom-card__image" loading="lazy">
+                      <img width="{{ block.settings.custom_image.width }}" height="{{ block.settings.custom_image.height }}" src="{{ block.settings.custom_image | image_url: width: 535 }}" alt="{{ block.settings.custom_image.alt | escape }}" class="enhanced-custom-card__image" loading="lazy">
                     </div>
                   {%- endif -%}
                   <div class="enhanced-custom-card__content">
@@ -347,12 +347,12 @@
           <h3 class="cart-notification-product__name h4"></h3>
           <p class="product-option"></p>
           <ul class="product-options list-unstyled" role="list"></ul>
-          <p class="cart-notification__quantity">{{ 'general.cart.quantity' | t }}: <span></span></p>
+          <p class="cart-notification__quantity">{{ 'products.product.quantity.label' | t }}: <span></span></p>
         </div>
       </div>
       <div class="cart-notification__links">
         <a href="{{ routes.cart_url }}" class="button button--secondary button--full-width" id="cart-notification-button">
-          {{ 'general.cart.view' | t }} ({{ 'general.cart.item_count' | t: count: '[item_count]' }})
+          {{ 'general.cart.view' | t: count: '[item_count]' }}
         </a>
         <form action="{{ routes.cart_url }}" method="post" id="cart-notification-form">
           <button class="button button--primary button--full-width" name="add" type="submit" form="cart-notification-form">{{ 'general.continue_shopping' | t }}</button>

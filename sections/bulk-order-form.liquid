@@ -623,7 +623,7 @@
         <div class="noshi-image-display" id="noshi-image-{{ i }}-{{ section.id }}" style="display: none;" role="img" aria-labelledby="noshi-caption-{{ i }}-{{ section.id }}">
           <div class="noshi-image-container">
             {% if section.settings.noshi_sample_image != blank %}
-              <img class="noshi-preview-image" src="{{ section.settings.noshi_sample_image | image_url }}" alt="熨斗サンプル" loading="lazy" />
+              <img width="{{ section.settings.noshi_sample_image.width }}" height="{{ section.settings.noshi_sample_image.height }}" class="noshi-preview-image" src="{{ section.settings.noshi_sample_image | image_url }}" alt="熨斗サンプル" loading="lazy" />
             {% else %}
               <div class="noshi-placeholder">熨斗サンプル画像</div>
             {% endif %}

@@ -211,7 +211,11 @@
       methodSpecificFields.forEach((name) => {
         if (Object.prototype.hasOwnProperty.call(fields, name)) return;
         const stale = form.elements.namedItem(`properties[${name}]`);
-        if (stale && typeof stale.remove === 'function') stale.remove();
+        if (stale && typeof stale.remove === 'function') {
+          // Externally associated fields belong to the date picker. Keep them for the next switch.
+          if (form.contains(stale)) stale.remove();
+          else stale.value = '';
+        }
       });
 
       for (const [name, value] of Object.entries(fields)) {
@@ -349,9 +353,10 @@
     },
 
     validateProductForm(form) {
-      const qtyInput = form.querySelector('[name="quantity"]');
+      const qtyInput = form.elements.namedItem('quantity');
       const quantity = parseInt(qtyInput?.value, 10) || 1;
       const result = this.isAvailable(quantity);
+      if (result.unselected) return {valid:false,message:'お受け取り方法を選択してください。'};
       if (result.unselectedShippingSlot) {
         return {
           valid: false,
@@ -398,9 +403,16 @@
           && !result.loading
           && !result.unselectedShippingSlot
           && !result.unselectedPickupSlot;
-        if (canEvaluate && !result.available) {
+        const selected = document.querySelector('.method-btn.selected[data-method]');
+        const unavailable = selected?.dataset.available === 'false';
+        const needsDate = result.unselectedShippingSlot || result.unselectedPickupSlot;
+        if (window.SalesWindow?.status?.open === false) return;
+        if (unavailable || (canEvaluate && !result.available)) {
           submitBtn.setAttribute('disabled', 'disabled');
           if (span) span.textContent = '在庫切れ';
+        } else if (needsDate || result.unselected) {
+          submitBtn.disabled = true;
+          if (span) span.textContent = result.unselected ? 'お受け取り方法を選んでください' : '日時を選んでください';
         } else {
           submitBtn.removeAttribute('disabled');
           if (span && submitBtn.dataset.grainOriginalLabel) span.textContent = submitBtn.dataset.grainOriginalLabel;
