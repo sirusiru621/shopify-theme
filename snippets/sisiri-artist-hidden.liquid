@@ -1,7 +1,7 @@
-{% doc %}
+{%- doc -%}
   Returns "hidden" for works that are paused in the storefront.
   @param {object} entry - Product or collection
-{% enddoc %}
+{%- enddoc -%}
 {%- liquid
   if settings.sisiri_show_artists != true
     assign entry_handle = entry.handle | url_decode

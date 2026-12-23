@@ -1,7 +1,7 @@
-{% doc %}
+{%- doc -%}
   Returns a visible menu destination, or an empty result for a paused section.
   @param {link} menu_link - Header or footer entry
-{% enddoc %}
+{%- enddoc -%}
 {%- liquid
   assign destination = menu_link.url
   assign path = destination | url_decode | downcase
