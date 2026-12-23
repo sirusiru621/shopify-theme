@@ -156,7 +156,7 @@
               >
               {%- for product in collection.products -%}
                 {%- capture artist_state -%}{% render 'sisiri-artist-hidden', entry: product %}{%- endcapture -%}
-                {%- if artist_state == 'hidden' -%}{% continue %}{%- endif -%}
+                {%- if artist_state contains 'hidden' -%}{% continue %}{%- endif -%}
                 {%- liquid
                   assign hide_internal_product = false
                   if collection.handle == 'all'

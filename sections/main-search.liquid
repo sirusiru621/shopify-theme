@@ -214,7 +214,7 @@
               <ul class="grid product-grid  grid--{{ section.settings.columns_mobile }}-col-tablet-down grid--{{ section.settings.columns_desktop }}-col-desktop" role="list">
                 {%- for item in search.results -%}
                   {%- capture artist_state -%}{% render 'sisiri-artist-hidden', entry: item %}{%- endcapture -%}
-                  {%- if artist_state == 'hidden' -%}{% continue %}{%- endif -%}
+                  {%- if artist_state contains 'hidden' -%}{% continue %}{%- endif -%}
                   {% assign lazy_load = false %}
                   {%- if forloop.index > 2 -%}
                     {%- assign lazy_load = true -%}

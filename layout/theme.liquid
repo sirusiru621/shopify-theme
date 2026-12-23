@@ -281,7 +281,7 @@
       {%- elsif request.page_type == 'product' -%}
         {%- capture paused_content -%}{% render 'sisiri-artist-hidden', entry: product %}{%- endcapture -%}
       {%- endif -%}
-      {% if paused_content == 'hidden' %}
+      {% if paused_content contains 'hidden' %}
         <div class="page-width center" style="padding-block: 6rem">
           <h1 class="h2">作家作品の販売は現在お休みしています</h1>
           <a class="link" href="{{ routes.root_url }}">トップページへ戻る</a>

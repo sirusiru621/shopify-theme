@@ -3,6 +3,14 @@
   const moduleUrl = {{ 'sisiri-packing.js' | asset_url | json }};
 
   const deliveryUrl = {{ 'sisiri-delivery-cart.js' | asset_url | json }};
+  const pausedProducts = new Set([
+    {%- unless settings.sisiri_show_artists -%}
+      {%- for line in cart.items -%}
+        {%- capture paused -%}{% render 'sisiri-artist-hidden', entry: line.product %}{%- endcapture -%}
+        {%- if paused contains 'hidden' -%}{{ line.product_id | json }},{%- endif -%}
+      {%- endfor -%}
+    {%- endunless -%}
+  ]);
   async function checkCart() {
     const [{ cartons, packingError }, { deliveryCartError, shippingWindowError, pickupCartError, inventoryError }] = await Promise.all([
       import(moduleUrl), import(deliveryUrl)
@@ -10,6 +18,9 @@
     const response = await fetch({{ routes.cart_url | append: '.js' | json }}, {cache: 'no-store'});
     if (!response.ok) throw new Error('Cart unavailable');
     const cart = await response.json();
+    if (cart.items.some(item => pausedProducts.has(item.product_id))) {
+      return '作家作品の販売は現在お休みしています。該当商品をカートから削除してください。';
+    }
     return pickupCartError(cart.items) || deliveryCartError(cart.items, cartons, packingError)
       || await shippingWindowError(cart.items, {{ shop.permanent_domain | json }}) || await inventoryError(cart.items);
   }
