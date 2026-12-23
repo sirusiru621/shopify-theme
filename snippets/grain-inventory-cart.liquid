@@ -188,14 +188,19 @@ Validates grain inventory for cart line items.
         return res.json();
       }).then(function(result) {
         if (stale) return;
-        if (result.allAvailable === false) {
+        if (result.allAvailable !== true || result.skipped) {
           // どの受取方法が何粒不足しているかを明示する（汎用文言だと別商品のせいと誤解されるため）
           var labelOf = function(m) { return m === 'pickup' ? '店頭受け取り' : '配送'; };
           var shortages = (result.results || []).filter(function(r) { return r.available === false; });
+          if (!shortages.length) {
+            showValidationError('在庫を確認できませんでした。ページを再読み込みして、もう一度お試しください。');
+            return;
+          }
           var detail = shortages.map(function(r) {
+            if (r.reason === 'mixed_shipping_slots') return '発送日が異なる商品は、発送日ごとに分けてご注文ください';
             if (r.reason === 'mixed_pickup_slots') return '異なる受取日の商品がカートに入っています。同じ受取日に揃えてください';
             if (r.reason === 'slot_closed') return '選択した発送分は受付を終了しました。商品ページで別のお届け日を選び直してください';
-            if (r.reason === 'slot_not_found' || r.reason === 'delivery_date_out_of_range') return '選択したお届け日を確認できません。商品ページで選び直してください';
+            if (r.reason === 'slot_not_found' || r.reason === 'slot_date_mismatch' || r.reason === 'delivery_date_out_of_range') return '選択したお届け日を確認できません。商品ページで選び直してください';
             if (r.reason === 'pickup_slot_closed') return '選択した受取日は受付を終了しました。商品ページで別の受取日を選び直してください';
             if (r.reason === 'pickup_slot_not_found' || r.reason === 'pickup_date_mismatch') return '選択した受取日を確認できません。商品ページで選び直してください';
             if (r.components && r.components.length) {
@@ -206,7 +211,7 @@ Validates grain inventory for cart line items.
             }
             return labelOf(r.method) + 'の商品在庫が不足しています';
           }).join(' / ');
-          showValidationError((detail || '粒単位の在庫が不足している商品があります') + '。数量を調整してください。');
+          showValidationError(detail + (detail.includes('在庫が不足') ? '。数量を調整してください。' : '。'));
         } else {
           // 在庫が足りている場合は通知を消し、checkout を再有効化
           noticeEl.hidden = true;

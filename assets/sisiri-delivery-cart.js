@@ -190,7 +190,8 @@ export async function inventoryError(items) {
   });
   if (!response.ok) throw new Error('Stock unavailable');
   const result = await response.json();
-  if (result.allAvailable === true) return '';
+  if (result.allAvailable === true && !result.skipped) return '';
+  if (result.skipped) return '在庫を確認できませんでした。時間をおいて再度お試しください。';
   return '現在の在庫・受付状況ではご注文いただけません。数量または受取日時を変更してください。';
 }
 
