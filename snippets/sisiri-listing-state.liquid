@@ -1,0 +1,19 @@
+{%- doc -%}
+  Visibility for customer-facing search results and product lists.
+  Accessory items remain usable in the cart. Event links and alternate
+  bundle handles can still open their own pages.
+  @param {object} entry - Product, collection, or search result
+{%- enddoc -%}
+{%- liquid
+  if shop.permanent_domain == 'sisiri-store.myshopify.com'
+    assign handle = entry.handle | url_decode
+    if handle contains '-stock' or entry.type == 'component' or handle == '店頭配送金額受領済み'
+      echo 'hidden-internal'
+    elsif handle == 'noshi-fee' or handle contains 'paper-bag-' or entry.tags contains '熨斗' or entry.type == '紙袋'
+      echo 'hidden-accessory'
+    elsif entry.type == 'ワークショップ' or handle == 'yukimochi-4pcs' or handle == 'yukimochi-9pcs' or handle == 'yukimochi-16pcs'
+      echo 'hidden-link-only'
+    endif
+  endif
+  render 'sisiri-artist-hidden', entry: entry
+-%}

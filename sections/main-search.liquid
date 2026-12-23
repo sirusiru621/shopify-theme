@@ -63,8 +63,13 @@
   }
 {%- endstyle -%}
 
-{% paginate search.results by 24 %}
-  <div class="template-search{% unless search.performed and search.results_count > 0 %} template-search--empty{% endunless %} section-{{ section.id }}-padding">
+{%- assign search_size = 24 -%}
+{%- if shop.permanent_domain == 'sisiri-store.myshopify.com' -%}{%- assign search_size = 250 -%}{%- endif -%}
+{% paginate search.results by search_size %}
+  {%- capture index_list -%}{% render 'sisiri-visible-indexes', entries: search.results %}{%- endcapture -%}
+  {%- assign visible_indexes = index_list | strip | split: ',' -%}
+  {%- assign visible_count = visible_indexes.size -%}
+  <div class="template-search{% unless search.performed and visible_count > 0 %} template-search--empty{% endunless %} section-{{ section.id }}-padding">
     <div class="template-search__header page-width{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
       <h1 class="h2 center">
         {%- if search.performed -%}
@@ -135,16 +140,17 @@
       </div>
       {%- if search.performed -%}
         {%- unless section.settings.enable_filtering or section.settings.enable_sorting -%}
-          {%- if search.results_count > 0 -%}
-            <p role="status">{{ 'templates.search.results_with_count_and_term' | t: terms: search.terms, count: search.results_count }}</p>
+          {%- if visible_count > 0 -%}
+            <p role="status">{{ 'templates.search.results_with_count_and_term' | t: terms: search.terms, count: visible_count }}</p>
           {%- endif -%}
         {%- endunless -%}
-        {%- if search.results_count == 0 and search.filters == empty -%}
+        {%- if visible_count == 0 and paginate.pages <= 1 -%}
           <p role="status">{{ 'templates.search.no_results' | t: terms: search.terms }}</p>
+          <a class="link" href="{{ routes.all_products_collection_url }}">商品一覧を見る</a>
         {%- endif -%}
       {%- endif -%}
     </div>
-    {%- if search.performed -%}
+    {%- if search.performed and visible_count > 0 or paginate.pages > 1 -%}
       {%- if section.settings.enable_sorting and section.settings.filter_type == 'vertical' and search.filters != empty -%}
         <facet-filters-form class="facets facets-vertical-sort page-width small-hide no-js-hidden">
           <form class="facets-vertical-form" id="FacetSortForm">
@@ -172,7 +178,7 @@
               <h2 class="product-count__text text-body">
                 <span id="ProductCountDesktop">
                   {%- if search.results_count -%}
-                    {{ 'templates.search.results_with_count' | t: terms: search.terms, count: search.results_count }}
+                    {{ 'templates.search.results_with_count' | t: terms: search.terms, count: visible_count }}
                   {%- elsif search.products_count == search.all_products_count -%}
                     {{ 'products.facets.product_count_simple' | t: count: search.products_count }}
                   {%- else -%}
@@ -193,7 +199,7 @@
         {%- if search.filters != empty -%}
           {%- if section.settings.enable_filtering or section.settings.enable_sorting -%}
             <aside aria-labelledby="verticalTitle" class="facets-wrapper{% unless section.settings.enable_filtering %} facets-wrapper--no-filters{% endunless %}{% if section.settings.filter_type != 'vertical' %} page-width{% endif %}" id="main-search-filters" data-id="{{ section.id }}">
-              {% render 'facets', results: search, enable_filtering: section.settings.enable_filtering, enable_sorting: section.settings.enable_sorting, filter_type: section.settings.filter_type, paginate: paginate %}
+              {% render 'facets', results: search, visible_search_count: visible_count, enable_filtering: section.settings.enable_filtering, enable_sorting: section.settings.enable_sorting, filter_type: section.settings.filter_type, paginate: paginate %}
             </aside>
           {%- endif -%}
         {%- endif -%}
@@ -213,8 +219,8 @@
               <div class="loading-overlay gradient"></div>
               <ul class="grid product-grid  grid--{{ section.settings.columns_mobile }}-col-tablet-down grid--{{ section.settings.columns_desktop }}-col-desktop" role="list">
                 {%- for item in search.results -%}
-                  {%- capture artist_state -%}{% render 'sisiri-artist-hidden', entry: item %}{%- endcapture -%}
-                  {%- if artist_state contains 'hidden' -%}{% continue %}{%- endif -%}
+                  {%- assign result_key = forloop.index0 | append: '' -%}
+                  {%- unless visible_indexes contains result_key -%}{% continue %}{%- endunless -%}
                   {% assign lazy_load = false %}
                   {%- if forloop.index > 2 -%}
                     {%- assign lazy_load = true -%}

@@ -104,6 +104,7 @@
     },
     "ebbb57bb-955d-4309-a54d-de783de33707": {
       "type": "rich-text",
+      "disabled": true,
       "blocks": {
         "template--19650934735131__ebbb57bb-955d-4309-a54d-de783de33707-heading-1": {
           "type": "heading",

@@ -1,8 +1,10 @@
+{%- assign sisiri_result_count = visible_search_count | default: results.results_count -%}
 {% comment %}
   Renders facets (filtering and sorting)
 
   Accepts:
   - results: {Object} Collection or Search object
+  - visible_search_count: {Number} Number of customer-facing search results
   - enable_filtering: {Boolean} Show filtering when true
   - enable_sorting: {Boolean} Show sorting when true
   - filter_type: {String} Type of filter
@@ -502,7 +504,7 @@
             <h2 class="product-count__text text-body">
               <span id="ProductCountDesktop">
                 {%- if results.results_count -%}
-                  {{ 'templates.search.results_with_count' | t: terms: results.terms, count: results.results_count }}
+                  {{ 'templates.search.results_with_count' | t: terms: results.terms, count: sisiri_result_count }}
                 {%- elsif results.products_count == results.all_products_count -%}
                   {{ 'products.facets.product_count_simple' | t: count: results.products_count }}
                 {%- else -%}
@@ -626,7 +628,7 @@
                 </h2>
                 <p class="mobile-facets__count">
                   {%- if results.results_count -%}
-                    {{ 'templates.search.results_with_count' | t: terms: results.terms, count: results.results_count }}
+                    {{ 'templates.search.results_with_count' | t: terms: results.terms, count: sisiri_result_count }}
                   {%- elsif results.products_count == results.all_products_count -%}
                     {{ 'products.facets.product_count_simple' | t: count: results.products_count }}
                   {%- else -%}
@@ -1029,7 +1031,7 @@
     <h2 class="product-count__text text-body">
       <span id="ProductCount">
         {%- if results.results_count -%}
-          {{ 'templates.search.results_with_count' | t: terms: results.terms, count: results.results_count }}
+          {{ 'templates.search.results_with_count' | t: terms: results.terms, count: sisiri_result_count }}
         {%- elsif results.products_count == results.all_products_count -%}
           {{ 'products.facets.product_count_simple' | t: count: results.products_count }}
         {%- else -%}

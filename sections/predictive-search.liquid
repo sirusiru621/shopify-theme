@@ -1,18 +1,22 @@
 {% comment %}theme-check-disable ImgLazyLoading{% endcomment %}
 {%- if predictive_search.performed -%}
+  {%- capture collections_list -%}{% render 'sisiri-visible-indexes', entries: predictive_search.resources.collections %}{%- endcapture -%}
+  {%- capture products_list -%}{% render 'sisiri-visible-indexes', entries: predictive_search.resources.products %}{%- endcapture -%}
+  {%- assign shown_collections = collections_list | strip | split: ',' -%}
+  {%- assign shown_products = products_list | strip | split: ',' -%}
 {% assign first_column_results_size = predictive_search.resources.queries.size
-| plus: predictive_search.resources.collections.size
+| plus: shown_collections.size
 | plus: predictive_search.resources.pages.size
 | plus: predictive_search.resources.articles.size
 %}
   <div id="predictive-search-results" role="listbox">
-    {%- if first_column_results_size > 0 or predictive_search.resources.products.size > 0 -%}
-      <div id="predictive-search-results-groups-wrapper" class="predictive-search__results-groups-wrapper{% unless predictive_search.resources.products.size > 0 %} predictive-search__results-groups-wrapper--no-products{% endunless %}{% unless predictive_search.resources.queries.size > 0 or predictive_search.resources.collections.size > 0 %} predictive-search__results-groups-wrapper--no-suggestions{% endunless %}">
+    {%- if first_column_results_size > 0 or shown_products.size > 0 -%}
+      <div id="predictive-search-results-groups-wrapper" class="predictive-search__results-groups-wrapper{% unless shown_products.size > 0 %} predictive-search__results-groups-wrapper--no-products{% endunless %}{% unless predictive_search.resources.queries.size > 0 or shown_collections.size > 0 %} predictive-search__results-groups-wrapper--no-suggestions{% endunless %}">
     {%- endif -%}
       {%- if first_column_results_size > 0 -%}
         <div class="predictive-search__result-group">
       {%- endif -%}
-      {%- if predictive_search.resources.queries.size > 0 or predictive_search.resources.collections.size > 0 -%}
+      {%- if predictive_search.resources.queries.size > 0 or shown_collections.size > 0 -%}
         <div>
           <h2 id="predictive-search-queries" class="predictive-search__heading text-body caption-with-letter-spacing">
             {{- 'templates.search.suggestions' | t -}}
@@ -28,8 +32,8 @@
               </li>
             {%- endfor -%}
             {%- for collection in predictive_search.resources.collections -%}
-              {%- capture artist_state -%}{% render 'sisiri-artist-hidden', entry: collection %}{%- endcapture -%}
-              {%- if artist_state contains 'hidden' -%}{% continue %}{%- endif -%}
+              {%- assign result_key = forloop.index0 | append: '' -%}
+              {%- unless shown_collections contains result_key -%}{% continue %}{%- endunless -%}
               <li id="predictive-search-option-collection-{{ forloop.index }}" class="predictive-search__list-item" role="option" aria-selected="false">
                 <a href="{{ collection.url }}" class="predictive-search__item link link--text" tabindex="-1">
                   <div class="predictive-search__item-content predictive-search__item-content--centered">
@@ -71,17 +75,17 @@
       {%- if first_column_results_size > 0 -%}
         </div>
       {%- endif -%}
-      {%- if predictive_search.resources.products.size > 0 or predictive_search.resources.articles.size > 0 or predictive_search.resources.pages.size > 0 -%}
+      {%- if shown_products.size > 0 or predictive_search.resources.articles.size > 0 or predictive_search.resources.pages.size > 0 -%}
         <div class="predictive-search__result-group">
-          {%- if predictive_search.resources.products.size > 0 -%}
+          {%- if shown_products.size > 0 -%}
             <div>
               <h2 id="predictive-search-products" class="predictive-search__heading text-body caption-with-letter-spacing">
                 {{- 'templates.search.products' | t -}}
               </h2>
               <ul id="predictive-search-results-products-list" class="predictive-search__results-list list-unstyled" role="group" aria-labelledby="predictive-search-products">
                 {%- for product in predictive_search.resources.products -%}
-                  {%- capture artist_state -%}{% render 'sisiri-artist-hidden', entry: product %}{%- endcapture -%}
-                  {%- if artist_state contains 'hidden' -%}{% continue %}{%- endif -%}
+                  {%- assign result_key = forloop.index0 | append: '' -%}
+                  {%- unless shown_products contains result_key -%}{% continue %}{%- endunless -%}
                   <li id="predictive-search-option-product-{{ forloop.index }}" class="predictive-search__list-item" role="option" aria-selected="false">
                     <a href="{{ product.url }}" class="predictive-search__item predictive-search__item--link-with-thumbnail link link--text" tabindex="-1">
                       {%- if product.featured_media != blank -%}
@@ -133,7 +137,7 @@
           {%- endif -%}
         </div>
       {%- endif -%}
-    {%- if first_column_results_size > 0 or predictive_search.resources.products.size > 0 -%}
+    {%- if first_column_results_size > 0 or shown_products.size > 0 -%}
       </div>
     {%- endif -%}
 
@@ -164,21 +168,21 @@
 
   <span class="hidden" data-predictive-search-live-region-count-value>
     {% liquid
-      assign total_results = predictive_search.resources.products.size | plus: first_column_results_size
+      assign total_results = shown_products.size | plus: first_column_results_size
       if total_results == 0
         echo 'templates.search.no_results' | t: terms: predictive_search.terms
       else
         echo 'templates.search.results_with_count' | t: count: total_results | append: ': '
         if predictive_search.resources.queries.size > 0
-          assign count = predictive_search.resources.queries.size | plus: predictive_search.resources.collections.size
+          assign count = predictive_search.resources.queries.size | plus: shown_collections.size
           echo 'templates.search.results_suggestions_with_count' | t: count: count | append: ', '
         endif
         if predictive_search.resources.pages.size > 0
           assign count = predictive_search.resources.pages.size | plus: predictive_search.resources.articles.size
           echo 'templates.search.results_pages_with_count' | t: count: count | append: ', '
         endif
-        if predictive_search.resources.products.size > 0
-          echo 'templates.search.results_products_with_count' | t: count: predictive_search.resources.products.size
+        if shown_products.size > 0
+          echo 'templates.search.results_products_with_count' | t: count: shown_products.size
         endif
       endif
     %}

@@ -31,7 +31,6 @@
     },
     "banner": {
       "type": "main-collection-banner",
-      "disabled": true,
       "settings": {
         "show_collection_description": false,
         "show_collection_image": false,
@@ -40,6 +39,7 @@
     },
     "collection_header_section_kfhxHh": {
       "type": "collection-header-section",
+      "disabled": true,
       "blocks": {
         "heading_46cC7X": {
           "type": "heading",
@@ -156,6 +156,7 @@
     },
     "ebbb57bb-955d-4309-a54d-de783de33707": {
       "type": "rich-text",
+      "disabled": true,
       "blocks": {
         "template--19650934735131__ebbb57bb-955d-4309-a54d-de783de33707-heading-1": {
           "type": "heading",

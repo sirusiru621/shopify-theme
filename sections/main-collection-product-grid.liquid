@@ -28,7 +28,14 @@
 {%- endstyle -%}
 
 <div class="section-{{ section.id }}-padding">
-  {%- paginate collection.products by section.settings.products_per_page -%}
+  {%- liquid
+    assign page_size = section.settings.products_per_page
+    if collection.handle == 'all' and shop.permanent_domain == 'sisiri-store.myshopify.com' and settings.sisiri_show_artists != true
+      assign page_size = 250
+    endif
+    assign shown_count = 0
+  -%}
+  {%- paginate collection.products by page_size -%}
     {% comment %} Sort is the first tabbable element when filter type is vertical {% endcomment %}
     {%- if section.settings.enable_sorting and section.settings.filter_type == 'vertical' -%}
       <facet-filters-form class="facets facets-vertical-sort page-width small-hide no-js-hidden">
@@ -155,8 +162,8 @@
               "
               >
               {%- for product in collection.products -%}
-                {%- capture artist_state -%}{% render 'sisiri-artist-hidden', entry: product %}{%- endcapture -%}
-                {%- if artist_state contains 'hidden' -%}{% continue %}{%- endif -%}
+                {%- capture listing_state -%}{% render 'sisiri-listing-state', entry: product %}{%- endcapture -%}
+                {%- if listing_state contains 'hidden' -%}{% continue %}{%- endif -%}
                 {%- liquid
                   assign hide_internal_product = false
                   if collection.handle == 'all'
@@ -168,15 +175,16 @@
                   endif
                 -%}
                 {%- unless hide_internal_product -%}
+                {%- assign shown_count = shown_count | plus: 1 -%}
                 {% assign lazy_load = false %}
-                {%- if forloop.index > 2 -%}
+                {%- if shown_count > 2 -%}
                   {%- assign lazy_load = true -%}
                 {%- endif -%}
                 <li
                   class="grid__item{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
                   {% if settings.animations_reveal_on_scroll %}
                     data-cascade
-                    style="--animation-order: {{ forloop.index }};"
+                    style="--animation-order: {{ shown_count }};"
                   {% endif %}
                 >
                   {% comment %}

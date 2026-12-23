@@ -1,0 +1,15 @@
+{%- doc -%}
+  Emit comma-separated indexes so the shown count and the rendered cards
+  use the same filtered results, even for mixed product/article searches.
+  @param {object} entries - Iterable search page or suggestion group
+{%- enddoc -%}
+{%- liquid
+  for result in entries
+    capture status
+      render 'sisiri-listing-state', entry: result
+    endcapture
+    unless status contains 'hidden'
+      echo forloop.index0 | append: ','
+    endunless
+  endfor
+-%}
