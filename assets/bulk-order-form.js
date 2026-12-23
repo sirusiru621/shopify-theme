@@ -552,7 +552,7 @@
           // 熨斗料金の追加
           let noshiPrice = 0;
           if (noshiValue === 'あり') {
-            noshiPrice = 50 * quantity;
+            noshiPrice = 100 * quantity;
             itemPrice += noshiPrice;
           }
           

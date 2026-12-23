@@ -2,6 +2,9 @@
   assign sisiri_pickup = product.variants | where: 'title', '店舗受け取り専用' | first
   assign sisiri_shipping = product.variants | where: 'requires_shipping', true | first
   assign sisiri_pickup_only = false
+  if sisiri_pickup and product.type == 'おはぎ'
+    assign sisiri_pickup_only = true
+  endif
   if product.variants.size == 1 and product.variants.first.requires_shipping == false
     if product.tags contains '店頭受取のみ'
       assign sisiri_pickup_only = true
@@ -688,16 +691,16 @@
     
     <div class="method-buttons" style="display: flex; gap: 15px; margin-bottom: 25px;">
       {%- if block.settings.pickup_enabled and sisiri_pickup -%}
-      <button type="button" class="method-btn" data-method="pickup" data-variant="{{ sisiri_pickup.id }}" data-available="{{ sisiri_pickup.available }}" style="flex: 1; padding: 20px 24px; background:{{ block.settings.method_button_bg_color | default: '#627793' }}; border: 2px solid #e1e5e9; border-radius: 0px; cursor: pointer; transition: all 0.3s ease; text-align: center;">
+      <button type="button" class="method-btn" aria-pressed="false" data-method="pickup" data-variant="{{ sisiri_pickup.id }}" data-available="{{ sisiri_pickup.available }}" style="flex: 1; min-width:0; padding: 20px 24px; background:{{ block.settings.method_button_bg_color | default: '#627793' }}; border: 2px solid #e1e5e9; border-radius: 0px; cursor: pointer; transition: all 0.3s ease; text-align: center;">
         <div style="font-size: 16px; color:{{ block.settings.method_button_text_color | default: '#FFFFFF' }}; margin-bottom: 10px;">{{ block.settings.pickup_label | default: '店舗受け取り' }}</div>
-        <div style="font-size: 13px; color:#9b9da5;">{{ block.settings.pickup_description | default: '店舗で直接お受け取り' }}</div>
+        <div style="font-size: 13px; color:#fff;">{{ block.settings.pickup_description | default: '店舗で直接お受け取り' }}</div>
       </button>
       {%- endif -%}
       
       {%- if block.settings.delivery_enabled and sisiri_pickup_only == false -%}
-      <button type="button" class="method-btn" data-method="delivery" data-variant="{% if sisiri_pickup %}{{ sisiri_shipping.id }}{% endif %}" data-available="{% if sisiri_pickup %}{{ sisiri_shipping.available }}{% endif %}" style="flex: 1; padding: 20px 24px; background:{{ block.settings.method_button_bg_color | default: '#627793' }}; border: 2px solid #e1e5e9; border-radius: 0px; cursor: pointer; transition: all 0.3s ease; text-align: center;">
+      <button type="button" class="method-btn" aria-pressed="false" data-method="delivery" data-variant="{% if sisiri_pickup %}{{ sisiri_shipping.id }}{% endif %}" data-available="{% if sisiri_pickup %}{{ sisiri_shipping.available }}{% endif %}" style="flex: 1; min-width:0; padding: 20px 24px; background:{{ block.settings.method_button_bg_color | default: '#627793' }}; border: 2px solid #e1e5e9; border-radius: 0px; cursor: pointer; transition: all 0.3s ease; text-align: center;">
         <div style="font-size: 16px; color:{{ block.settings.method_button_text_color | default: '#FFFFFF' }}; margin-bottom: 10px;">{{ block.settings.delivery_label | default: 'オンライン配送' }}</div>
-        <div style="font-size: 13px; color:#9b9da5;">{{ block.settings.delivery_description | default: 'ご指定の住所へお届け' }}</div>
+        <div style="font-size: 13px; color:#fff;">{{ block.settings.delivery_description | default: 'ご指定の住所へお届け' }}</div>
       </button>
       {%- endif -%}
     </div>
@@ -705,12 +708,12 @@
 
   <div class="date-selection-area" style="display: none; margin-top: 30px;">
     <h4 style="margin: 0 0 20px 0; color: #333; font-size: 18px; font-weight: 600;">{{ block.settings.date_selection_title | default: 'ご希望の日時をお選びください' }}<span style="color: #999; font-size: 14px; margin-left: 8px;">※必須</span></h4>
-    <div class="date-options" id="dateOptions" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px;"></div>
+    <div class="date-options" id="dateOptions" aria-live="polite" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 18px;"></div>
     <div class="selection-info" id="selectionInfo" style="margin-top: 25px; padding: 20px; border-radius: 0px; border-left: 4px solid #007c89; background: linear-gradient(135deg, #f8f9fa 0%, #e8f4fd 100%); display: none;"></div>
   </div>
 
   {% if sisiri_pickup %}
-    <p class="caption-large">店舗受け取りは送料無料です。{% unless sisiri_pickup_only %}配送は全国一律1箱1,350円です。{% endunless %}</p>
+    <p class="caption-large">店舗受け取りは送料無料です。{% unless sisiri_pickup_only %}送料は全国一律1箱1,350円です。常温と冷凍を一緒にご注文の場合は2箱で2,700円です。{% endunless %}</p>
     <p role="alert" tabindex="-1" class="form__message" id="sisiri-method-error" hidden></p>
     <input type="hidden" name="properties[_sisiri_method_required]" value="1" form="{{ product_form_id }}">
     {%- if uses_app_shipping_schedule -%}
@@ -983,7 +986,7 @@
 
         if (appState.selectedMethod === 'pickup' && config.pickupDateInventory?.enabled) {
           const response = await fetch('/apps/mochi/pickup-slots?group=' + encodeURIComponent(config.pickupDateInventory.group), {
-            credentials: 'same-origin'
+            cache: 'no-store', credentials: 'same-origin'
           });
           if (!response.ok) throw new Error('受取可能日を取得できませんでした');
           const payload = await response.json();
@@ -1054,16 +1057,19 @@
       async updateDateOptions() {
         if (!elements.dateOptions) return;
         const requestedMethod = appState.selectedMethod;
+        const request = this.dateRequest = (this.dateRequest || 0) + 1;
+        if (elements.dateSelectionArea) elements.dateSelectionArea.style.display = 'block';
         elements.dateOptions.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:24px;">受取可能日を確認しています…</div>';
         let dates = [];
         try {
           dates = await this.generateDateOptions();
         } catch (error) {
+          if (request !== this.dateRequest || requestedMethod !== appState.selectedMethod) return;
           console.error('[pickup-slots]', error);
           elements.dateOptions.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:32px;color:#c62828;">現在、受取可能日を確認できません。時間をおいて再度お試しください。</div>';
           return;
         }
-        if (requestedMethod !== appState.selectedMethod) return;
+        if (request !== this.dateRequest || requestedMethod !== appState.selectedMethod) return;
         elements.dateOptions.innerHTML = '';
         
         const methodSettings = storeSettings[appState.selectedMethod] || {};
@@ -1173,8 +1179,8 @@
           }
         } else {
           emptyDetail = appState.selectedMethod === 'pickup' 
-            ? '店舗受け取り（翌週の指定曜日のみ）の在庫が不足しているか、設定された営業日程がありません'
-            : 'オンライン配送（2週間以降の指定曜日）の在庫が不足しているか、設定された配送日程がありません';
+            ? '現在ご予約いただける受取日はありません。次回の受付をお待ちください。'
+            : '現在ご注文いただける発送分はありません。次回の受付をお待ちください。';
         }
         
         elements.dateOptions.innerHTML = `
@@ -1309,6 +1315,7 @@
           }));
         }
 
+        document.dispatchEvent(new CustomEvent('sisiri:pickup-date'));
         this.showSelectionInfo(dateInfo);
       }
 
@@ -1366,6 +1373,27 @@
         const managedForm = document.getElementById({{ product_form_id | json }});
         const methodError = document.getElementById('sisiri-method-error');
         if (managedForm && methodError) {
+          // Pickup-only and gift products can have a calendar without per-piece stock.
+          // The grain script owns availability for the per-piece products.
+          const syncCalendarButton = () => {
+            if (document.getElementById('grain-inventory-variants') || window.SalesWindow?.status?.open === false) return;
+            const submit = managedForm.querySelector('[name=add]');
+            const span = submit?.querySelector('span');
+            if (!submit || !span) return;
+            const method = document.querySelector('.method-btn.selected[data-method]');
+            const hasDate = appState.selectedMethod === 'pickup' ? !!appState.selectedDate :
+              !!managedForm.elements.namedItem('properties[_grain_shipping_slot_id]')?.value;
+            const soldOut = method?.dataset.available === 'false';
+            const needsDate = appState.selectedMethod === 'pickup' || !!config.pickupDateInventory.group;
+            const waiting = !method || (needsDate && !hasDate);
+            submit.disabled = soldOut || waiting;
+            span.textContent = soldOut ? '在庫切れ' : !method ? 'お受け取り方法を選んでください' :
+              waiting ? '日時を選んでください' : 'カートに追加する';
+          };
+          document.addEventListener('deliveryMethodChange', syncCalendarButton);
+          document.addEventListener('shippingSlotChange', syncCalendarButton);
+          document.addEventListener('sisiri:pickup-date', syncCalendarButton);
+          queueMicrotask(syncCalendarButton);
           const validateMethod = (e) => {
             if (e.target !== managedForm) return;
             const btn = managedForm.ownerDocument.querySelector('.method-btn.selected[data-method]');
@@ -1376,7 +1404,7 @@
               message = '選択した方法では現在売り切れです。';
             } else if (appState.selectedMethod === 'pickup' && !appState.selectedDate) {
               message = 'ご来店の日時を選択してください。';
-            } else if (appState.selectedMethod === 'delivery' && config.pickupDateInventory.enabled &&
+            } else if (appState.selectedMethod === 'delivery' && config.pickupDateInventory.group &&
                        !managedForm.elements.namedItem('properties[_grain_shipping_slot_id]')?.value) {
               message = '現在選択できるお届け希望日をご確認ください。';
             }
@@ -1730,6 +1758,10 @@
 
 /* 日付カード */
 .delivery-schedule-picker .date-card {
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  min-width: 0;
   background: #fff;
   border: 2px solid {{ block.settings.border_color | default: '#e0e6ed' }};
   border-radius: 0;
@@ -1753,6 +1785,9 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .delivery-schedule-picker .date-card, .inventory-linked-delivery-options .date-option { animation: none !important; opacity: 1 !important; transform: none !important; }
+}
 .delivery-schedule-picker .date-card:hover:not(.disabled) {
   transform: translateY(-4px);
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
@@ -2155,7 +2190,7 @@
       if (!group) throw new Error('粒在庫グループが設定されていません');
 
       const response = await fetch('/apps/mochi/shipping-slots?group=' + encodeURIComponent(group), {
-        credentials: 'same-origin'
+        cache: 'no-store', credentials: 'same-origin'
       });
       if (!response.ok) throw new Error('発送枠を取得できませんでした');
       const payload = await response.json();
@@ -2280,8 +2315,10 @@
   });
 
   // 🧩 日付カード描画
+  let shippingRequest = 0;
   async function renderDateOptions() {
     if (!dateOptionsContainer) return;
+    const request = ++shippingRequest;
     dateManager.selectedDate = null;
     document.dispatchEvent(new CustomEvent('shippingSlotChange', {detail: null}));
     if (selectionInfo) selectionInfo.style.display = 'none';
@@ -2298,7 +2335,9 @@
     let options = [];
     try {
       options = await dateManager.generateDateOptions();
+      if (request !== shippingRequest) return;
     } catch (error) {
+      if (request !== shippingRequest) return;
       console.error('[shipping-slots]', error);
       dateOptionsContainer.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#c62828;border:2px solid #ffcdd2;background:#ffebee;"><p style="margin:0;font-size:14px;">現在、配送可能日を確認できません。時間をおいて再度お試しください。</p></div>';
       return;
@@ -2309,13 +2348,15 @@
     if (options.length === 0) {
       dateOptionsContainer.innerHTML = `
         <div style="grid-column:1/-1;text-align:center;padding:40px;color:#6c757d;border:2px dashed #dee2e6;background:#f8f9fa;">
-          <p style="margin:0;font-size:14px;">現在受付中の発送日はありません。通常は水曜日の午前10時から翌週火曜日の正午までご注文いただけます。</p>
+          <p style="margin:0;font-size:14px;">現在受付中の発送日はありません。{% assign sisiri_now = "now" | date: "%s" | plus: 0 %}{% assign sisiri_open = "2026-12-30T10:00:00+09:00" | date: "%s" | plus: 0 %}{% if sisiri_now < sisiri_open %}次回は12月30日（水）午前10時から、1月6日（水）発送分の受付を予定しています。{% else %}通常は水曜日の午前10時から翌週火曜日の正午までご注文いただけます。{% endif %}</p>
         </div>`;
       return;
     }
 
     options.forEach((opt, i) => {
-      const card = document.createElement('div');
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.setAttribute('aria-pressed','false');
       card.className = 'date-card';
       card.dataset.date = opt.formatted;
       card.dataset.slotId = opt.slotId;
@@ -2350,6 +2391,7 @@
     if (dateOptionsContainer) {
       dateOptionsContainer.querySelectorAll('.date-card').forEach(c => {
         c.classList.remove('selected');
+        c.setAttribute('aria-pressed','false');
         const s = c.querySelector('.date-card-status');
         if (s) s.textContent = '選択可能';
       });
@@ -2359,6 +2401,7 @@
     }
     if (!isEarliestSelection) {
       card.classList.add('selected');
+      card.setAttribute('aria-pressed','true');
       const s = card.querySelector('.date-card-status');
       if (s) s.textContent = '✓ 選択済み';
     }
@@ -2418,6 +2461,7 @@
       container.style.display = 'block';
       renderDateOptions();
     } else {
+      ++shippingRequest;
       container.style.display = 'none';
       dateManager.selectedDate = null;
       dateManager.selectedTime = timeSelect?.value || '指定なし';
@@ -2482,7 +2526,7 @@
   <div class="noshi-sample" data-noshi-preview="{{ block.id }}" style="display:none;">
     <img 
       id="noshi-sample-img-{{ block.id }}" 
-      src="" 
+      width="300" height="300"
       alt="のしサンプル画像" 
       loading="lazy"
       data-noshi-image="{{ block.id }}">
@@ -4098,7 +4142,7 @@
     },
     {
       "type": "paragraph",
-      "content": "📅 配送可能曜日を選択してください（2週間後以降の選択した曜日が表示されます）"
+      "content": "配送可能曜日（アプリの発送枠を利用しない商品用）"
     },
     {
       "type": "checkbox",

@@ -1,6 +1,6 @@
 <!-- ファイル名: bulk-order-form.liquid -->
 <!-- まとまったご注文フォームセクション - 和菓子店向けカスタム注文フォーム（熨斗・見積もり機能付き） -->
-<!-- 機能説明: お客様が10個以上の商品を注文する際の専用フォーム + 熨斗選択 + リアルタイム見積もり -->
+<!-- 機能説明: 通常購入の梱包上限を超えるご注文の専用フォーム + 熨斗選択 + リアルタイム見積もり -->
 
 {{ 'bulk-order-form.css' | asset_url | stylesheet_tag }}
 
@@ -89,7 +89,7 @@
     </div>
     <div class="process-text-container">
       <div class="process-label">商品発送</div>
-      <div class="process-sublabel">{{ section.settings.shipping_period | default: '営業日以内' }}</div>
+      <div class="process-sublabel">{{ section.settings.shipping_period }}</div>
       {% if section.settings.shipping_schedule != blank %}
         <div class="process-schedule">{{ section.settings.shipping_schedule }}</div>
       {% endif %}
@@ -104,8 +104,8 @@
     <ol class="process-explanation-list">
       <li><strong>お問合せ</strong>: フォームからご連絡いただきます</li>
       <li><strong>お見積もり</strong>: {{ section.settings.quote_duration | default: '3日程度' }}でお見積もりをお送りします</li>
-      <li><strong>お振込み</strong>: {{ section.settings.payment_note | default: '発送の2日前まで' }}にお振込みをお願いします</li>
-      <li><strong>発送</strong>: {{ section.settings.shipping_schedule | default: '毎週木曜日' }}に発送いたします</li>
+      <li><strong>お振込み</strong>: {{ section.settings.payment_note | default: '発送の2日前までにお振込みをお願いします。' }}</li>
+      <li><strong>発送</strong>: {{ section.settings.shipping_schedule | default: 'お見積もり時にご案内' }}</li>
     </ol>
   </div>
 </div>
@@ -612,7 +612,7 @@
           >
             <option value="">選択してください</option>
             <option value="なし">なし</option>
-            <option value="あり">あり（+50円）</option>
+            <option value="あり">あり（1枚につき100円）</option>
           </select>
           <div id="noshi-{{ i }}-description-{{ section.id }}" class="form-description">
             商品を選択後に選択できます
@@ -654,7 +654,7 @@
           <span class="total-amount" id="total-amount-{{ section.id }}" aria-live="polite">¥0</span>
         </div>
         <div class="shipping-note">
-          ※送料は配送先により異なります。お見積もり時にご案内いたします。
+          ※大口注文の送料と発送日はお見積もり時にご案内いたします。
         </div>
       </div>
     </div>
@@ -798,7 +798,7 @@
       "type": "richtext",
       "id": "order_info_text",
       "label": "注文情報テキスト",
-      "default": "<p>アイテムを問わず10個を超えるまとまった注文をご希望の場合は、送料を特別料金にてご案内可能です。</p><p>商品の発送は毎週木曜日です。発送日から10日前までに下記フォームよりお気軽にお問合せください。</p>",
+      "default": "<p>同じ温度帯でM・80サイズの箱に収まらない場合は、大口注文としてお問い合わせください。</p><p>発送希望日の2週間前までに、下記フォームからご相談ください。</p>",
       "info": "注文に関する基本情報を記載"
     },
     {
@@ -819,7 +819,7 @@
       "type": "text",
       "id": "shipping_schedule",
       "label": "発送スケジュール",
-      "default": "毎週木曜日",
+      "default": "お見積もり時にご案内",
       "info": "定期発送スケジュール"
     },
     {
@@ -990,7 +990,7 @@
       "name": "まとまったご注文フォーム",
       "settings": {
         "section_title": "まとまったご注文について",
-        "order_info_text": "<p>アイテムを問わず10個を超えるまとまった注文をご希望の場合は、送料を特別料金にてご案内可能です。</p><p>商品の発送は毎週木曜日です。発送日から10日前までに下記フォームよりお気軽にお問合せください。</p>",
+        "order_info_text": "<p>同じ温度帯でM・80サイズの箱に収まらない場合は、大口注文としてお問い合わせください。</p><p>発送希望日の2週間前までに、下記フォームからご相談ください。</p>",
         "additional_note": "<p>3日程度で担当者よりご返信させていただきます。</p>",
         "fallback_products": "雪もち\nどら焼き\nおはぎ\n季節のおもち\n流水羹\n雪景糖\n米粉のぼうろ\nお茶・珈琲\n贈り物",
         "form_note": "<p>領収書は入金確認後にメールにてお送りいたします。配送先・請求先住所は正確にご入力ください。発送日や但し書きはお気軽にご相談ください。変更のご希望がございましたらお手数をおかけしますが、「その他のご要望」にお書きください。</p>",

@@ -49,6 +49,7 @@
         },
         "text_wWVwVW": {
           "type": "text",
+          "disabled": true,
           "settings": {
             "text": "<p>税込</p>",
             "text_style": "body"
