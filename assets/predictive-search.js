@@ -1,4 +1,13 @@
 class PredictiveSearch extends SearchForm {
+  static suggestionsSupported() {
+    const features = document.getElementById('shopify-features');
+    try {
+      return JSON.parse(features?.textContent || '{}').predictiveSearch !== false;
+    } catch {
+      return false;
+    }
+  }
+
   constructor() {
     super();
     this.cachedResults = {};
@@ -8,7 +17,19 @@ class PredictiveSearch extends SearchForm {
     this.abortController = new AbortController();
     this.searchTerm = '';
 
-    this.setupEventListeners();
+    if (PredictiveSearch.suggestionsSupported()) this.setupEventListeners();
+    else this.useStandardSearch();
+  }
+
+  useStandardSearch() {
+    // An unsupported buyer locale must retain a working native search form.
+    this.standardSearch = true;
+    this.abortController.abort();
+    this.removeAttribute('results');
+    this.close();
+    for (const attribute of ['role', 'aria-expanded', 'aria-owns', 'aria-controls', 'aria-haspopup', 'aria-autocomplete', 'aria-activedescendant']) {
+      this.input.removeAttribute(attribute);
+    }
   }
 
   setupEventListeners() {
@@ -26,6 +47,7 @@ class PredictiveSearch extends SearchForm {
 
   onChange() {
     super.onChange();
+    if (this.standardSearch) return;
     const newSearchTerm = this.getQuery();
     if (!this.searchTerm || !newSearchTerm.startsWith(this.searchTerm)) {
       // Remove the results when they are no longer relevant for the new search term
@@ -52,6 +74,7 @@ class PredictiveSearch extends SearchForm {
 
   onFormReset(event) {
     super.onFormReset(event);
+    if (this.standardSearch) return;
     if (super.shouldResetForm()) {
       this.searchTerm = '';
       this.abortController.abort();
@@ -61,6 +84,7 @@ class PredictiveSearch extends SearchForm {
   }
 
   onFocus() {
+    if (this.standardSearch) return;
     const currentSearchTerm = this.getQuery();
 
     if (!currentSearchTerm.length) return;
@@ -76,12 +100,14 @@ class PredictiveSearch extends SearchForm {
   }
 
   onFocusOut() {
+    if (this.standardSearch) return;
     setTimeout(() => {
       if (!this.contains(document.activeElement)) this.close();
     });
   }
 
   onKeyup(event) {
+    if (this.standardSearch) return;
     if (!this.getQuery().length) this.close(true);
     event.preventDefault();
 
@@ -99,6 +125,7 @@ class PredictiveSearch extends SearchForm {
   }
 
   onKeydown(event) {
+    if (this.standardSearch) return;
     // Prevent the cursor from moving in the input when using the up and down arrow keys
     if (event.code === 'ArrowUp' || event.code === 'ArrowDown') {
       event.preventDefault();
@@ -109,7 +136,7 @@ class PredictiveSearch extends SearchForm {
     const searchForTextElement = this.querySelector('[data-predictive-search-search-for-text]');
     const currentButtonText = searchForTextElement?.innerText;
     if (currentButtonText) {
-      if (currentButtonText.match(new RegExp(previousTerm, 'g')).length > 1) {
+      if (previousTerm && currentButtonText.split(previousTerm).length > 2) {
         // The new term matches part of the button text and not just the search term, do not replace to avoid mistakes
         return;
       }
@@ -176,10 +203,14 @@ class PredictiveSearch extends SearchForm {
       return;
     }
 
-    fetch(`${routes.predictive_search_url}?q=${encodeURIComponent(searchTerm)}&section_id=predictive-search`, {
+    return fetch(`${routes.predictive_search_url}?q=${encodeURIComponent(searchTerm)}&section_id=predictive-search`, {
       signal: this.abortController.signal,
     })
       .then((response) => {
+        if (response.status === 417) {
+          this.allPredictiveSearchInstances.forEach((instance) => instance.useStandardSearch());
+          return null;
+        }
         if (!response.ok) {
           var error = new Error(response.status);
           this.close();
@@ -189,6 +220,7 @@ class PredictiveSearch extends SearchForm {
         return response.text();
       })
       .then((text) => {
+        if (text === null || this.standardSearch || this.searchTerm !== searchTerm) return;
         const resultsMarkup = new DOMParser()
           .parseFromString(text, 'text/html')
           .querySelector('#shopify-section-predictive-search').innerHTML;
@@ -199,7 +231,7 @@ class PredictiveSearch extends SearchForm {
         this.renderSearchResults(resultsMarkup);
       })
       .catch((error) => {
-        if (error?.code === 20) {
+        if (error?.code === 20 || error?.name === 'AbortError' || this.standardSearch) {
           // Code 20 means the call was aborted
           return;
         }
