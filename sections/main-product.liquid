@@ -1388,7 +1388,7 @@
             const waiting = !method || (needsDate && !hasDate);
             submit.disabled = soldOut || waiting;
             span.textContent = soldOut ? '在庫切れ' : !method ? 'お受け取り方法を選んでください' :
-              waiting ? '日時を選んでください' : 'カートに追加する';
+              waiting ? (method.dataset.scheduleMessage || '日時を選んでください') : 'カートに追加する';
           };
           document.addEventListener('deliveryMethodChange', syncCalendarButton);
           document.addEventListener('shippingSlotChange', syncCalendarButton);
@@ -1634,7 +1634,7 @@
   <p class="delivery-date-options-label">お届け日を指定する</p>
 
   <!-- 日付選択エリア（カード型） -->
-  <div class="date-selection-area" id="dateOptions-{{ block.id }}">
+  <div class="date-selection-area" id="dateOptions-{{ block.id }}" aria-live="polite">
     <!-- JSで動的生成 -->
   </div>
   
@@ -1722,6 +1722,9 @@
 </div>
 
 <style>
+.delivery-schedule-picker[data-waiting] :is(.delivery-schedule-description, .delivery-date-options-label, .delivery-schedule-field, .delivery-cutoff-notice, br) {
+  display: none;
+}
 .delivery-schedule-picker {
   background: {{ block.settings.bg_color | default: '#ffffff' }};
   border: 2px solid {{ block.settings.border_color | default: '#e0e6ed' }};
@@ -2195,8 +2198,10 @@
       });
       if (!response.ok) throw new Error('発送枠を取得できませんでした');
       const payload = await response.json();
+      if (!Array.isArray(payload.slots)) throw new Error('発送枠の形式が正しくありません');
+      const { isCurrentShippingSlot } = await import({{ 'sisiri-delivery-cart.js' | asset_url | json }});
       const options = [];
-      (payload.slots || []).forEach(slot => {
+      payload.slots.filter(slot => isCurrentShippingSlot(slot, {{ shop.permanent_domain | json }})).forEach(slot => {
         const componentRows = slot.components || [];
         const componentAvailability = Object.entries(componentRecipe).map(([componentId, required]) => {
           const stock = componentRows.find(component => component.id === componentId) || {};
@@ -2317,14 +2322,21 @@
 
   // 🧩 日付カード描画
   let shippingRequest = 0;
+  function setShippingMessage(message) {
+    const method = document.querySelector('.method-btn[data-method="delivery"]');
+    if (method) method.dataset.scheduleMessage = message;
+    container.toggleAttribute('data-waiting', !!message);
+    if (timeSelect) timeSelect.disabled = !!message;
+    if (message) document.dispatchEvent(new CustomEvent('shippingSlotChange', {detail: null}));
+  }
   async function renderDateOptions() {
     if (!dateOptionsContainer) return;
     const request = ++shippingRequest;
     dateManager.selectedDate = null;
-    document.dispatchEvent(new CustomEvent('shippingSlotChange', {detail: null}));
     if (selectionInfo) selectionInfo.style.display = 'none';
     if (hiddenDateField) hiddenDateField.value = '';
     if (hiddenSlotField) hiddenSlotField.value = '';
+    setShippingMessage('発送日を確認しています');
     if (hiddenShippingDateField) hiddenShippingDateField.value = '';
     if (hiddenGrainDeliveryDateField) hiddenGrainDeliveryDateField.value = '';
     if (hiddenShippingDateDisplayField) hiddenShippingDateDisplayField.value = '';
@@ -2340,6 +2352,7 @@
     } catch (error) {
       if (request !== shippingRequest) return;
       console.error('[shipping-slots]', error);
+      setShippingMessage('発送日を確認できません');
       dateOptionsContainer.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#c62828;border:2px solid #ffcdd2;background:#ffebee;"><p style="margin:0;font-size:14px;">現在、配送可能日を確認できません。時間をおいて再度お試しください。</p></div>';
       return;
     }
@@ -2347,13 +2360,15 @@
 
     if (container.style.display === 'none') return;
     if (options.length === 0) {
+      setShippingMessage('現在は配送を受け付けていません');
       dateOptionsContainer.innerHTML = `
-        <div style="grid-column:1/-1;text-align:center;padding:40px;color:#6c757d;border:2px dashed #dee2e6;background:#f8f9fa;">
+        <div style="grid-column:1/-1;text-align:left;line-height:1.9;padding:18px;color:#354854;border:1px solid #cfdae1;background:#f5f8fa;">
           <p style="margin:0;font-size:14px;">現在受付中の発送日はありません。{% assign sisiri_now = "now" | date: "%s" | plus: 0 %}{% assign sisiri_open = "2026-12-30T10:00:00+09:00" | date: "%s" | plus: 0 %}{% if sisiri_now < sisiri_open %}次回は12月30日（水）午前10時から、1月6日（水）発送分の受付を予定しています。{% else %}通常は水曜日の午前10時から翌週火曜日の正午までご注文いただけます。{% endif %}</p>
         </div>`;
       return;
     }
 
+    setShippingMessage('');
     options.forEach((opt, i) => {
       const card = document.createElement('button');
       card.type = 'button';

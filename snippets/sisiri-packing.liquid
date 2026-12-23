@@ -11,7 +11,7 @@
     if (!response.ok) throw new Error('Cart unavailable');
     const cart = await response.json();
     return pickupCartError(cart.items) || deliveryCartError(cart.items, cartons, packingError)
-      || await shippingWindowError(cart.items) || await inventoryError(cart.items);
+      || await shippingWindowError(cart.items, {{ shop.permanent_domain | json }}) || await inventoryError(cart.items);
   }
 
   function display(button, message) {

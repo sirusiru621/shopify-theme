@@ -412,7 +412,8 @@
           if (span) span.textContent = '在庫切れ';
         } else if (needsDate || result.unselected) {
           submitBtn.disabled = true;
-          if (span) span.textContent = result.unselected ? 'お受け取り方法を選んでください' : '日時を選んでください';
+          if (span) span.textContent = result.unselected ? 'お受け取り方法を選んでください' :
+            selected?.dataset.scheduleMessage || '日時を選んでください';
         } else {
           submitBtn.removeAttribute('disabled');
           if (span && submitBtn.dataset.grainOriginalLabel) span.textContent = submitBtn.dataset.grainOriginalLabel;

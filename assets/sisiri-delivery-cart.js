@@ -33,13 +33,25 @@ function shippingDate(item) {
 }
 
 
+// During the development-store cutover the old server can still return
+// Thursday shipments. Only narrow the server's list, never create a slot.
+export function isCurrentShippingSlot(slot, domain) {
+  if (domain !== 'sisiri-store.myshopify.com') return true;
+  const day = String(slot?.ship_date || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < '2027-01-06') return false;
+  if (slot.status && slot.status !== 'open') return false;
+  if (slot.manual_status === 'closed') return false;
+  return slot.manual_status === 'open' || new Date(day + 'T00:00:00Z').getUTCDay() === 3;
+}
+
 // The cart may have been open since before the cutoff. Use the app's current
 // slots rather than the shopper's clock, including any manual overrides.
-export async function shippingWindowError(items) {
+export async function shippingWindowError(items, domain) {
   const requested = new Map();
   for (const { properties } of items) {
     if (!properties?._grain_shipping_slot_id && !properties?._grain_pickup_slot_id) continue;
-    const group = properties._grain_inventory_group || properties._sisiri_schedule_group || properties._grain_shipping_slot_id?.split(':')[0];
+    const group = properties._grain_inventory_group || properties._sisiri_schedule_group ||
+      (properties._grain_shipping_slot_id || properties._grain_pickup_slot_id).split(':')[0];
     if (!group) return '商品ページで発送日を選び直してください。';
     const method = properties._grain_stock_method === 'pickup' ? 'pickup' : 'shipping';
     const key = method + ':' + group;
@@ -54,6 +66,7 @@ export async function shippingWindowError(items) {
     if (method === 'pickup') return rows.every(row => slots.some(slot =>
       slot.id === row._grain_pickup_slot_id && slot.pickup_date === row._grain_pickup_date));
     return rows.every(row => slots.some(slot =>
+      isCurrentShippingSlot(slot, domain) &&
       slot.id === row._grain_shipping_slot_id && slot.ship_date === row._grain_shipping_date &&
       slot.delivery_dates.includes(row._grain_delivery_date)));
   }));
