@@ -27,7 +27,7 @@
     notice.hidden = !message;
     if (message.includes('大口注文')) {
       const link = document.createElement('a');
-      link.href = window.Shopify.routes.root + 'pages/contact';
+      link.href = window.Shopify.routes.root + 'pages/contact#bulk-order';
       link.textContent = 'お問い合わせ';
       notice.append(' ', link);
     }

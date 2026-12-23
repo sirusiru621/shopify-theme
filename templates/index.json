@@ -20,7 +20,7 @@
             "youtube_id": "",
             "slide_title": "内藤千鶴",
             "slide_description": "<p>しめ縄飾り　ワークショップ</p><p>ご案内</p>",
-            "slide_link": "shopify://collections/workshop",
+            "slide_link": "shopify://pages/coming-soon",
             "link_target": false
           }
         },
@@ -56,7 +56,7 @@
             "youtube_id": "",
             "slide_title": "",
             "slide_description": "",
-            "slide_link": "shopify://collections/ohagi",
+            "slide_link": "shopify://collections/おはぎ",
             "link_target": false
           }
         },
@@ -80,7 +80,7 @@
             "youtube_id": "",
             "slide_title": "",
             "slide_description": "",
-            "slide_link": "shopify://collections/全ての商品",
+            "slide_link": "/#wagashi",
             "link_target": false
           }
         }
@@ -404,7 +404,7 @@
         "dedication_item_LLw4CJ": {
           "type": "dedication_item",
           "settings": {
-            "title": "流水羹の話を読む",
+            "title": "流氷羹の話を読む",
             "text": "<p>厳しい品質管理のもと、安心安全な製品をお客様にお届けしています。お客様の笑顔が私たちの何よりの喜びです。</p>",
             "title_font_size": 26,
             "title_height": 220,
@@ -449,7 +449,7 @@
         "title_line_1": "内藤千鶴",
         "title_line_2": "イベント予約",
         "subtitle": "",
-        "cta_url": "/collections/workshop",
+        "cta_url": "/pages/coming-soon",
         "vertical_title": "内藤千鶴イベント",
         "vertical_title_line_1": "内藤千鶴　しめ縄飾り",
         "vertical_title_line_2": "ワークショップ",

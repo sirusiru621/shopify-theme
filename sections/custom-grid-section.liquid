@@ -440,7 +440,7 @@
 
 <!-- セクションHTML -->
 <section id="{{ section_id }}" class="japanese-sweets-grid-section" role="region" aria-labelledby="sweets-grid-header-{{ section.id }}">
-  <div class="sweets-grid-container">
+  <div class="sweets-grid-container"{% if request.page_type == 'index' and section.settings.heading_jp == '北和菓子' %} id="wagashi" style="scroll-margin-top: 110px"{% endif %}>
     
     <!-- Enhanced Header Section -->
     <header class="sweets-grid-header" id="sweets-grid-header-{{ section.id }}">

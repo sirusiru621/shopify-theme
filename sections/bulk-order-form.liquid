@@ -21,7 +21,7 @@
 </style>
 
 <section class="bulk-order-section" id="bulk-order-{{ section.id }}">
-  <div class="bulk-order-container">
+  <div class="bulk-order-container"{% if page.handle == 'contact' %} id="bulk-order" style="scroll-margin-top: 110px"{% endif %}>
     
     <!-- セクションヘッダー -->
     {% if section.settings.section_title != blank %}
@@ -843,7 +843,7 @@
       "type": "textarea",
       "id": "fallback_products",
       "label": "手動商品設定（フォールバック）",
-      "default": "雪もち\nどら焼き\nおはぎ\n季節のおもち\n流水羹\n雪景糖\n米粉のぼうろ\nお茶・珈琲\n贈り物",
+      "default": "雪もち\nどら焼き\nおはぎ\n季節のおもち\n流氷羹\n雪景糖\n米粉のぼうろ\nお茶・珈琲\n贈り物",
       "info": "商品コレクションが選択されていない場合に使用されます。1行につき1商品名を入力してください。"
     },
     {
@@ -992,7 +992,7 @@
         "section_title": "まとまったご注文について",
         "order_info_text": "<p>同じ温度帯でM・80サイズの箱に収まらない場合は、大口注文としてお問い合わせください。</p><p>発送希望日の2週間前までに、下記フォームからご相談ください。</p>",
         "additional_note": "<p>3日程度で担当者よりご返信させていただきます。</p>",
-        "fallback_products": "雪もち\nどら焼き\nおはぎ\n季節のおもち\n流水羹\n雪景糖\n米粉のぼうろ\nお茶・珈琲\n贈り物",
+        "fallback_products": "雪もち\nどら焼き\nおはぎ\n季節のおもち\n流氷羹\n雪景糖\n米粉のぼうろ\nお茶・珈琲\n贈り物",
         "form_note": "<p>領収書は入金確認後にメールにてお送りいたします。配送先・請求先住所は正確にご入力ください。発送日や但し書きはお気軽にご相談ください。変更のご希望がございましたらお手数をおかけしますが、「その他のご要望」にお書きください。</p>",
         "button_bg_color": "#000000",
         "button_text_color": "#ffffff",
