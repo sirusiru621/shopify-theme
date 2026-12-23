@@ -1,3 +1,17 @@
+{%- liquid
+  assign hero_url = section.settings.cta_url
+  assign show_hero = true
+  case section.settings.sisiri_purpose
+    when 'artists'
+      assign show_hero = settings.sisiri_show_artists
+    when 'cafe'
+      assign hero_url = settings.sisiri_cafe_url
+      if hero_url == blank
+        assign show_hero = false
+      endif
+  endcase
+-%}
+{%- if show_hero -%}
 <!-- Artisanal Hero Section - Shopify Online Store 2.0 -->
 <section 
   class="artisanal-hero" 
@@ -100,12 +114,12 @@
       {% endif %}
 
       <!-- CTA Button -->
-      {% if section.settings.cta_text and section.settings.cta_url %}
+      {% if section.settings.cta_text != blank and hero_url != blank %}
         <div class="artisanal-hero__cta">
           <a 
-            href="{{ section.settings.cta_url }}" 
+            href="{{ hero_url | escape }}"
             class="artisanal-hero__button"
-            {% if section.settings.cta_url contains 'http' %}target="_blank" rel="noopener noreferrer"{% endif %}
+            {% if hero_url contains 'http' %}target="_blank" rel="noopener noreferrer"{% endif %}
           >
             {{ section.settings.cta_text }}
           </a>
@@ -519,12 +533,25 @@
 })();
 </script>
 
+{%- endif -%}
 {% schema %}
 {
   "name": "Artisanal Hero",
   "tag": "section",
   "class": "section-artisanal-hero",
   "settings": [
+    {
+      "type": "select",
+      "id": "sisiri_purpose",
+      "label": "表示と予約リンクの連動",
+      "options": [
+        { "value": "regular", "label": "通常" },
+        { "value": "artists", "label": "作家作品" },
+        { "value": "cafe", "label": "北和菓席の予約" }
+      ],
+      "default": "regular",
+      "info": "作家作品と予約はテーマ設定の「SISIRIの公開設定」で変更できます。"
+    },
     {
       "type": "header",
       "content": "📸 Background Image"

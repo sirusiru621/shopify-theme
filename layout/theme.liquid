@@ -275,7 +275,20 @@
     {% sections 'header-group' %}
 
     <main id="MainContent" class="content-for-layout focus-none" role="main" tabindex="-1">
-      {{ content_for_layout }}
+      {%- assign paused_content = '' -%}
+      {%- if request.page_type == 'collection' -%}
+        {%- capture paused_content -%}{% render 'sisiri-artist-hidden', entry: collection %}{%- endcapture -%}
+      {%- elsif request.page_type == 'product' -%}
+        {%- capture paused_content -%}{% render 'sisiri-artist-hidden', entry: product %}{%- endcapture -%}
+      {%- endif -%}
+      {% if paused_content == 'hidden' %}
+        <div class="page-width center" style="padding-block: 6rem">
+          <h1 class="h2">作家作品の販売は現在お休みしています</h1>
+          <a class="link" href="{{ routes.root_url }}">トップページへ戻る</a>
+        </div>
+      {% else %}
+        {{ content_for_layout }}
+      {% endif %}
     </main>
 
     {% sections 'footer-group' %}

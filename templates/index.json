@@ -14,6 +14,7 @@
       "blocks": {
         "slide_e8tEB9": {
           "type": "slide",
+          "disabled": true,
           "settings": {
             "slide_image": "shopify://shop_images/DSC00717.jpg",
             "video_url": "",
@@ -272,7 +273,7 @@
         "heading_en": "book a table",
         "description": "",
         "cta_text": "空席を確認する",
-        "cta_url": "https://www.tablecheck.com/ja/sisiri/reserve/message",
+        "sisiri_purpose": "cafe",
         "show_decorative_line": true,
         "accent_color": "#ffffff",
         "jp_heading_color": "#ffffff",
@@ -311,6 +312,7 @@
         "show_overlay": true,
         "overlay_opacity": 50,
         "heading_jp": "作家作品",
+        "sisiri_purpose": "artists",
         "heading_en": "SAKKA SAKUHIN",
         "description": "",
         "cta_text": "作品一覧を見る",
@@ -442,6 +444,7 @@
     },
     "floating_reservation_banner_z63iPD": {
       "type": "floating-reservation-banner",
+      "disabled": true,
       "name": "和風予約バナー（横書き）",
       "settings": {
         "display_style": "vertical",

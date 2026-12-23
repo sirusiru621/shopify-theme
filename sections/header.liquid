@@ -798,6 +798,8 @@
       <!-- Menu Items -->
       <ul class="japanese-menu-items">
         {%- for link in linklists[section.settings.menu].links -%}
+          {%- capture menu_url -%}{% render 'sisiri-navigation-url', menu_link: link %}{%- endcapture -%}
+          {%- if menu_url == blank -%}{% continue %}{%- endif -%}
           <li class="japanese-menu-item">
             {%- if link.links != blank -%}
               <a href="#" 
@@ -808,15 +810,17 @@
               </a>
               <ul class="japanese-submenu" id="submenu-{{ forloop.index }}">
                 {%- for childlink in link.links -%}
+                  {%- capture child_url -%}{% render 'sisiri-navigation-url', menu_link: childlink %}{%- endcapture -%}
+                  {%- if child_url == blank -%}{% continue %}{%- endif -%}
                   <li class="japanese-submenu-item">
-                    <a href="{{ childlink.url }}" class="japanese-submenu-link">
+                    <a href="{{ child_url | escape }}" class="japanese-submenu-link">
                       {{ childlink.title | escape }}
                     </a>
                   </li>
                 {%- endfor -%}
               </ul>
             {%- else -%}
-              <a href="{{ link.url }}" class="japanese-menu-link">
+              <a href="{{ menu_url | escape }}" class="japanese-menu-link">
                 {{ link.title | escape }}
               </a>
             {%- endif -%}

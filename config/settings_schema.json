@@ -8,6 +8,24 @@
     "theme_support_url": "https://support.shopify.com/"
   },
   {
+    "name": "SISIRIの公開設定",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "sisiri_show_artists",
+        "label": "作家作品を公開する",
+        "info": "在庫を確認してから有効にしてください。トップ、メニュー、作家作品のページに反映します。",
+        "default": false
+      },
+      {
+        "type": "url",
+        "id": "sisiri_cafe_url",
+        "label": "北和菓席の予約先（KIBI予約）",
+        "info": "予約先を入力するとトップ、メニュー、フッターに同じリンクが出ます。空欄の間は予約を案内しません。"
+      }
+    ]
+  },
+  {
     "name": "t:settings_schema.logo.name",
     "settings": [
       {

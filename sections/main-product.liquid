@@ -96,8 +96,31 @@
         class="product__info-container{% if section.settings.enable_sticky_info %} product__column-sticky{% endif %}"
       >
         {%- assign product_form_id = 'product-form-' | append: section.id -%}
+        {%- liquid
+          assign pending_gift = false
+          if shop.permanent_domain == 'sisiri-store.myshopify.com'
+            if product.handle == 'kitano-okurimono-large' or product.handle == 'kitano-okurimono-small-kitano-okurimono-small'
+              assign gift_recipe = product.metafields.custom.grain_inventory_components.value
+              if gift_recipe == blank
+                assign pending_gift = true
+              endif
+            endif
+          endif
+        -%}
 
         {%- for block in section.blocks -%}
+          {%- if pending_gift -%}
+            {%- case block.type -%}
+              {%- when 'inventory_options', 'delivery-schedule-picker', 'quantity_selector', 'noshi-options', 'inventory', 'weekend_reservation' -%}
+                {%- continue -%}
+              {%- when 'buy_buttons' -%}
+                <div class="product__text rte" role="status" {{ block.shopify_attributes }}>
+                  <p>北の贈りものは現在、販売準備中です。</p>
+                  <a class="link" href="{{ routes.root_url }}#wagashi">ほかの北和菓子を見る</a>
+                </div>
+                {%- continue -%}
+            {%- endcase -%}
+          {%- endif -%}
           {%- case block.type -%}
             {%- when '@app' -%}
               {% render block %}
@@ -619,6 +642,7 @@
         label: {{ block.settings.pickup_label | default: '店舗受け取り' | json }},
         description: {{ block.settings.pickup_description | default: '店舗で直接お受け取り' | json }},
         time: {{ block.settings.pickup_time | default: '10:00-16:00' | json }},
+        salesStartTime: {{ block.settings.pickup_sales_start_time | default: '10:00' | json }},
         salesCloseTime: {{ block.settings.pickup_sales_close_time | default: '12:00' | json }},
         salesCloseDay: {{ block.settings.pickup_sales_close_day | default: '5' }},
         closeBeforeDays: {{ block.settings.pickup_close_before_days | default: '1' }},
@@ -945,6 +969,9 @@
       }
 
       isSalesAvailable(dateInfo, method) {
+        if (dateInfo.closesAt && Date.now() >= dateInfo.closesAt) {
+          return { available: false, reason: 'closed', message: '受付終了', badgeColor: '#dc3545' };
+        }
         if (DISABLE_BACKEND_INVENTORY_LOGIC) {
           return {
             available: true,
@@ -991,7 +1018,9 @@
           if (!response.ok) throw new Error('受取可能日を取得できませんでした');
           const payload = await response.json();
           const methodSettings = storeSettings.pickup || {};
-          return (payload.slots || []).map(slot => {
+          const { isCurrentPickupSlot } = await import({{ 'sisiri-delivery-cart.js' | asset_url | json }});
+          const domain = {{ shop.permanent_domain | json }};
+          return (payload.slots || []).filter(slot => isCurrentPickupSlot(slot, domain)).map(slot => {
             const date = new Date(slot.pickup_date + 'T00:00:00');
             return {
               date,
@@ -1003,9 +1032,19 @@
               remainingUnits: slot.remaining_units,
               components: slot.components || [],
               isPickupSlot: true,
+              closesAt: slot.manual_status === 'open' ? null : Date.parse(slot.sales_close_at),
               salesStarted: true
             };
           });
+        }
+
+        if (appState.selectedMethod === 'pickup' && {{ shop.permanent_domain | json }} === 'sisiri-store.myshopify.com') {
+          const { pickupOnlyDates } = await import({{ 'sisiri-delivery-cart.js' | asset_url | json }});
+          const config = storeSettings.pickup;
+          return pickupOnlyDates(config, {{ shop.permanent_domain | json }}).map(({day, open, close}) => ({
+            date: new Date(day + 'T00:00:00'), type: 'pickup', time: config.time, dateKey: day,
+            id: 'pickup_' + day, opensAt: open, closesAt: close, salesStarted: true
+          }));
         }
 
         const today = new Date();
@@ -1214,7 +1253,10 @@
         `;
 
         if (isSelectable) {
-          const timeUntilClose = utils.getTimeUntilClose(dateInfo.date, appState.selectedMethod);
+          const remaining = dateInfo.closesAt - Date.now();
+          const timeUntilClose = dateInfo.closesAt
+            ? { isPastClose: remaining <= 0, hours: Math.floor(remaining/3600000), minutes: Math.floor(remaining/60000)%60 }
+            : dateInfo.isPickupSlot ? { isPastClose: true } : utils.getTimeUntilClose(dateInfo.date, appState.selectedMethod);
           let countdownHtml = '';
           
           if (displaySettings.showCloseCountdown && !timeUntilClose.isPastClose && timeUntilClose.hours < 24) {
@@ -1404,6 +1446,8 @@
               message = '選択した方法では現在売り切れです。';
             } else if (appState.selectedMethod === 'pickup' && !appState.selectedDate) {
               message = 'ご来店の日時を選択してください。';
+            } else if (appState.selectedMethod === 'pickup' && appState.selectedDate?.closesAt && Date.now() >= appState.selectedDate.closesAt) {
+              message = '受付を終了しました。ページを再読み込みして受取日を選び直してください。';
             } else if (appState.selectedMethod === 'delivery' && config.pickupDateInventory.group &&
                        !managedForm.elements.namedItem('properties[_grain_shipping_slot_id]')?.value) {
               message = '現在選択できるお届け希望日をご確認ください。';
@@ -1433,6 +1477,9 @@
               if (appState.selectedDate?.isPickupSlot) {
                 fields.set('properties[_grain_pickup_slot_id]', appState.selectedDate.id);
                 fields.set('properties[_grain_pickup_date]', appState.selectedDate.dateKey);
+              } else if (appState.selectedDate?.opensAt) {
+                fields.set('properties[_sisiri_pickup_opens]', String(appState.selectedDate.opensAt));
+                fields.set('properties[_sisiri_pickup_closes]', String(appState.selectedDate.closesAt));
               }
               fields.set('properties[希望日時]', document.getElementById('selectedDateTime').value);
             } else {

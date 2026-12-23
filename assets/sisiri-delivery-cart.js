@@ -17,6 +17,71 @@ const deliveryCartons = new Map([
 const boroProductIds = new Set([9808226484507, 8282059276335]);
 const boroLimit = 18;
 
+const devStore = 'sisiri-store.myshopify.com';
+const firstPickup = '2027-01-07';
+const dayMs = 86400000;
+const jstOffset = 9 * 3600000;
+const localDate = ms => new Date(ms + jstOffset).toISOString().slice(0, 10);
+const giftHandles = new Set(['kitano-okurimono-large', 'kitano-okurimono-small-kitano-okurimono-small']);
+
+function validDay(day) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day || '')) return false;
+  const date = new Date(day+'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === day;
+}
+
+export function isPickupDay(day, domain) {
+  if (!validDay(day)) return false;
+  if (domain !== devStore || day <= '2026-12-27') return true;
+  return day >= firstPickup && [0, 4, 5, 6].includes(new Date(day+'T00:00:00Z').getUTCDay());
+}
+
+// Never offer an extra slot. A pre-migration server may still return
+// January holidays, or a slot starting 7 days before the previous-day cutoff.
+export function isCurrentPickupSlot(slot, domain, now = Date.now()) {
+  const day = slot?.pickup_date;
+  if (!isPickupDay(day, domain) || slot.manual_status === 'closed' ||
+      (slot.status && slot.status !== 'open')) return false;
+  if (domain !== devStore || day < firstPickup || slot.manual_status === 'open') return true;
+  const open = Date.parse(slot.sales_open_at);
+  const close = Date.parse(slot.sales_close_at);
+  if (!Number.isFinite(open) || !Number.isFinite(close)) return false;
+  const earliest = Date.parse(day+'T00:00:00+09:00') - 7*dayMs;
+  const from = open < earliest ? earliest + (open+jstOffset)%dayMs : open;
+  return now >= from && now < close;
+}
+
+function minutes(raw) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(raw).trim());
+  if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) throw Error('Invalid pickup time');
+  return Number(m[1])*60 + Number(m[2]);
+}
+
+// For pickup-only listings (e.g. ohagi), keep the product's existing
+// weekdays and times. Sales begin seven calendar days before pickup in JST.
+export function pickupOnlyDates(settings, domain, now = Date.now()) {
+  const today = Date.parse(localDate(now)+'T00:00:00+09:00');
+  const results = [];
+  const nextMonday = (8 - new Date(today+jstOffset).getUTCDay()) % 7 || 7;
+  const lead = Number(settings.closeBeforeDays);
+  const closeDay = Number(settings.salesCloseDay);
+  if (!Number.isInteger(lead) || lead < 0 || lead > 7 ||
+      !Number.isInteger(closeDay) || closeDay < 0 || closeDay > 6) return results;
+  for (let i = 0; i <= 7; ++i) {
+    const midnight = today + i*dayMs;
+    const day = localDate(midnight);
+    const dow = new Date(midnight+jstOffset).getUTCDay();
+    if (!settings.allowedDays.includes(dow) || !isPickupDay(day, domain)) continue;
+    if (day < firstPickup && i < nextMonday) continue;
+    const open = midnight - 7*dayMs + minutes(settings.salesStartTime)*60000;
+    // Use the most recent configured closing weekday on/before the lead date.
+    const until = lead + ((dow-lead-closeDay+14)%7);
+    const close = midnight - until*dayMs + minutes(settings.salesCloseTime)*60000;
+    if (open <= now && now < close) results.push({day, open, close});
+  }
+  return results.slice(0, settings.maxOptions || results.length);
+}
+
 function shippingDate(item) {
   const selected = item.properties?._grain_shipping_date;
   if (selected) {
@@ -48,9 +113,28 @@ export function isCurrentShippingSlot(slot, domain) {
 
 // The cart may have been open since before the cutoff. Use the app's current
 // slots rather than the shopper's clock, including any manual overrides.
-export async function shippingWindowError(items, domain) {
+export async function shippingWindowError(items, domain, now = Date.now()) {
   const requested = new Map();
-  for (const { properties } of items) {
+  for (const { properties, handle } of items) {
+    if (domain === devStore && giftHandles.has(handle)) {
+      const recipe = parseRecipe(properties?._grain_component_units);
+      if (properties?._grain_inventory_enabled !== 'true' || !Object.keys(recipe).length ||
+          !Object.values(recipe).every(n => Number.isSafeInteger(n) && n > 0)) {
+        return '北の贈りものは販売準備中です。カートから削除してお進みください。';
+      }
+    }
+    if (domain === devStore && (properties?._grain_stock_method === 'pickup' || properties?.['配送方法'] === '店舗受け取り')) {
+      const day = normalizePickupDay(properties._grain_pickup_date || properties['希望日時']);
+      if (!isPickupDay(day, domain)) return '選択した受取日は休業日です。別の日をお選びください。';
+      if (day >= firstPickup && !properties._grain_pickup_slot_id) {
+        const from = Number(properties._sisiri_pickup_opens);
+        const until = Number(properties._sisiri_pickup_closes);
+        const midnight = Date.parse(day+'T00:00:00+09:00');
+        if (!(from >= midnight - 7*dayMs && from <= now && now < until && until < midnight+dayMs)) {
+          return '受取予約の受付期間を確認できません。商品ページで日時を選び直してください。';
+        }
+      }
+    }
     if (!properties?._grain_shipping_slot_id && !properties?._grain_pickup_slot_id) continue;
     const group = properties._grain_inventory_group || properties._sisiri_schedule_group ||
       (properties._grain_shipping_slot_id || properties._grain_pickup_slot_id).split(':')[0];
@@ -66,7 +150,8 @@ export async function shippingWindowError(items, domain) {
     if (!response.ok) throw new Error('Shipping schedule unavailable');
     const { slots } = await response.json();
     if (method === 'pickup') return rows.every(row => slots.some(slot =>
-      slot.id === row._grain_pickup_slot_id && slot.pickup_date === row._grain_pickup_date));
+      slot.id === row._grain_pickup_slot_id && slot.pickup_date === row._grain_pickup_date &&
+      isCurrentPickupSlot(slot, domain, now)));
     return rows.every(row => slots.some(slot =>
       isCurrentShippingSlot(slot, domain) &&
       slot.id === row._grain_shipping_slot_id && slot.ship_date === row._grain_shipping_date &&
@@ -194,4 +279,3 @@ export async function inventoryError(items) {
   if (result.skipped) return '在庫を確認できませんでした。時間をおいて再度お試しください。';
   return '現在の在庫・受付状況ではご注文いただけません。数量または受取日時を変更してください。';
 }
-

@@ -49,6 +49,10 @@ Renders grain inventory configuration and status for product pages.
       assign grain_group = grain_group | default: 'どら焼き'
       assign grain_recipe_fallback = '{"dorayaki_black":6,"dorayaki_white":6}'
       assign grain_units_fallback = 12
+    when 'kitano-okurimono-large', 'kitano-okurimono-small-kitano-okurimono-small'
+      if product.metafields.custom.grain_inventory_components.value != blank
+        assign grain_group = grain_group | default: 'dorayaki'
+      endif
     when 'ryuhyo-kan-kibako'
       assign grain_group = grain_group | default: '流氷羹'
       assign grain_recipe_fallback = '{"ryuhyokan_item":1}'

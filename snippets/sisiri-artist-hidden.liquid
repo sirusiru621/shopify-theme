@@ -1,0 +1,8 @@
+{% doc %}
+  Returns "hidden" for works that are paused in the storefront.
+  @param {object} entry - Product or collection
+{% enddoc %}
+{%- unless settings.sisiri_show_artists -%}
+  {%- assign group_handles = entry.collections | map: 'handle' -%}
+  {%- if entry.handle == '作家作品' or entry.template_suffix contains 'sakka-' or group_handles contains '作家作品' -%}hidden{%- endif -%}
+{%- endunless -%}

@@ -1,0 +1,16 @@
+{% doc %}
+  Returns a visible menu destination, or an empty result for a paused section.
+  @param {link} menu_link - Header or footer entry
+{% enddoc %}
+{%- liquid
+  assign destination = menu_link.url
+  assign path = destination | url_decode | downcase
+  if menu_link.title == '北和菓席のご予約' or path contains 'tablecheck.com/ja/sisiri/'
+    assign destination = settings.sisiri_cafe_url
+  elsif settings.sisiri_show_artists != true
+    if menu_link.title == '作家作品' or path contains '/collections/作家作品' or menu_link.object.template_suffix contains 'sakka-'
+      assign destination = blank
+    endif
+  endif
+  echo destination
+-%}

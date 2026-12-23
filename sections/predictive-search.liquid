@@ -28,6 +28,8 @@
               </li>
             {%- endfor -%}
             {%- for collection in predictive_search.resources.collections -%}
+              {%- capture artist_state -%}{% render 'sisiri-artist-hidden', entry: collection %}{%- endcapture -%}
+              {%- if artist_state == 'hidden' -%}{% continue %}{%- endif -%}
               <li id="predictive-search-option-collection-{{ forloop.index }}" class="predictive-search__list-item" role="option" aria-selected="false">
                 <a href="{{ collection.url }}" class="predictive-search__item link link--text" tabindex="-1">
                   <div class="predictive-search__item-content predictive-search__item-content--centered">
@@ -78,6 +80,8 @@
               </h2>
               <ul id="predictive-search-results-products-list" class="predictive-search__results-list list-unstyled" role="group" aria-labelledby="predictive-search-products">
                 {%- for product in predictive_search.resources.products -%}
+                  {%- capture artist_state -%}{% render 'sisiri-artist-hidden', entry: product %}{%- endcapture -%}
+                  {%- if artist_state == 'hidden' -%}{% continue %}{%- endif -%}
                   <li id="predictive-search-option-product-{{ forloop.index }}" class="predictive-search__list-item" role="option" aria-selected="false">
                     <a href="{{ product.url }}" class="predictive-search__item predictive-search__item--link-with-thumbnail link link--text" tabindex="-1">
                       {%- if product.featured_media != blank -%}
