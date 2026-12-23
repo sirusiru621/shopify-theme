@@ -29,7 +29,7 @@
       {%- if search.terms != blank -%}
         {%- assign display_title = display_title | append: '「' | append: search.terms | append: '」' -%}
       {%- endif -%}
-    {%- elsif paused_content == 'hidden' or paused_content contains 'hidden-internal' or paused_content contains 'hidden-accessory' -%}
+    {%- elsif paused_content contains 'hidden' and paused_content != 'hidden-link-only' -%}
       {%- assign display_title = '販売休止中' -%}
       {%- assign show_page_meta = false -%}
       <meta name="robots" content="noindex">
@@ -295,7 +295,32 @@
     {% sections 'header-group' %}
 
     <main id="MainContent" class="content-for-layout focus-none" role="main" tabindex="-1">
-      {% if paused_content contains 'hidden-internal' or paused_content contains 'hidden-accessory' %}
+      {% if paused_content contains 'hidden-legacy:' %}
+        {%- assign new_handle = paused_content | split: ':' | last -%}
+        <div class="page-width center" style="padding-block: 6rem">
+          <h1 class="h2">このページでの受付は終了しました</h1>
+          {%- if new_handle == 'all' or all_products[new_handle].url == blank -%}
+            <a class="link" href="{{ routes.all_products_collection_url }}">商品一覧へ</a>
+          {%- else -%}
+            <a class="link" href="{{ all_products[new_handle].url }}">現在の商品ページへ</a>
+          {%- endif -%}
+        </div>
+      {% elsif paused_content == 'hidden-cafe' %}
+        <div class="page-width center" style="padding-block: 6rem">
+          <h1 class="h2">北和菓席のご予約</h1>
+          {%- if settings.sisiri_cafe_url != blank -%}
+            <a class="link" href="{{ settings.sisiri_cafe_url | escape }}">KIBI予約へ進む</a>
+          {%- else -%}
+            <p>現在、予約ページを準備しています。</p>
+            <a class="link" href="{{ routes.root_url }}">トップページへ戻る</a>
+          {%- endif -%}
+        </div>
+      {% elsif paused_content == 'hidden-event' %}
+        <div class="page-width center" style="padding-block: 6rem">
+          <h1 class="h2">現在、このイベントの受付は行っておりません</h1>
+          <a class="link" href="{{ routes.root_url }}">トップページへ戻る</a>
+        </div>
+      {% elsif paused_content contains 'hidden-internal' or paused_content contains 'hidden-accessory' %}
         <div class="page-width center" style="padding-block: 6rem">
           <h1 class="h2">この商品は単品ではご購入いただけません</h1>
           <a class="link" href="{{ routes.all_products_collection_url }}">商品一覧へ戻る</a>

@@ -3,13 +3,14 @@
   const moduleUrl = {{ 'sisiri-packing.js' | asset_url | json }};
 
   const deliveryUrl = {{ 'sisiri-delivery-cart.js' | asset_url | json }};
-  const pausedProducts = new Set([
-    {%- unless settings.sisiri_show_artists -%}
-      {%- for line in cart.items -%}
-        {%- capture paused -%}{% render 'sisiri-artist-hidden', entry: line.product %}{%- endcapture -%}
-        {%- if paused contains 'hidden' -%}{{ line.product_id | json }},{%- endif -%}
-      {%- endfor -%}
-    {%- endunless -%}
+  const pausedProducts = new Map([
+    {%- for line in cart.items -%}
+      {%- capture paused -%}{% render 'sisiri-listing-state', entry: line.product %}{%- endcapture -%}
+      {%- assign paused = paused | strip -%}
+      {%- if paused contains 'hidden' and paused != 'hidden-accessory' and paused != 'hidden-link-only' -%}
+        [{{ line.product_id | json }}, {{ paused | json }}],
+      {%- endif -%}
+    {%- endfor -%}
   ]);
   async function checkCart() {
     const [{ cartons, packingError }, { deliveryCartError, shippingWindowError, pickupCartError, inventoryError }] = await Promise.all([
@@ -18,8 +19,11 @@
     const response = await fetch({{ routes.cart_url | append: '.js' | json }}, {cache: 'no-store'});
     if (!response.ok) throw new Error('Cart unavailable');
     const cart = await response.json();
-    if (cart.items.some(item => pausedProducts.has(item.product_id))) {
-      return '作家作品の販売は現在お休みしています。該当商品をカートから削除してください。';
+    const paused = cart.items.find(item => pausedProducts.has(item.product_id));
+    if (paused) {
+      const reason = pausedProducts.get(paused.product_id);
+      if (reason === 'hidden') return '作家作品の販売は現在お休みしています。該当商品をカートから削除してください。';
+      return '「' + paused.product_title + '」は現在の受付対象外です。カートから削除し、商品一覧からお選びください。';
     }
     return pickupCartError(cart.items) || deliveryCartError(cart.items, cartons, packingError)
       || await shippingWindowError(cart.items, {{ shop.permanent_domain | json }}) || await inventoryError(cart.items);

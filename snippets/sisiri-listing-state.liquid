@@ -1,19 +1,60 @@
 {%- doc -%}
-  Visibility for customer-facing search results and product lists.
-  Accessory items remain usable in the cart. Event links and alternate
-  bundle handles can still open their own pages.
+  Shared rule for product cards, direct links and previously saved carts.
+  A link-only item is excluded from search but keeps its own product page.
   @param {object} entry - Product, collection, or search result
 {%- enddoc -%}
 {%- liquid
-  if shop.permanent_domain == 'sisiri-store.myshopify.com'
+  capture artist
+    render 'sisiri-artist-hidden', entry: entry
+  endcapture
+  if artist contains 'hidden'
+    echo 'hidden'
+  elsif shop.permanent_domain == 'sisiri-store.myshopify.com'
     assign handle = entry.handle | url_decode
-    if handle contains '-stock' or entry.type == 'component' or handle == '店頭配送金額受領済み'
+    assign replacement = ''
+    # Old July variants can still be opened from bookmarks. Keep their orders
+    # intact and offer the corresponding product with the current calendar.
+    case handle
+      when 'sisiri-北の贈りもの-小-冷蔵配送-a'
+        assign replacement = 'kitano-okurimono-small-kitano-okurimono-small'
+      when 'sisiri-北の贈りもの-大-冷蔵配送-a'
+        assign replacement = 'kitano-okurimono-large'
+      when 'どら焼き-2種-6個入-冷蔵配送-a', 'どら焼き-2種-6個入-店舗受け取り予約-a'
+        assign replacement = 'dorayaki-2-6pcs'
+      when 'どら焼き-2種-12個入-常温配送-a', 'どら焼き-2種-12個入-店舗受け取り-a'
+        assign replacement = 'dorayaki-2-12'
+      when 'どら焼き-白-6個入-冷蔵配送-a', 'どら焼き-白-6個入り-店舗受け取り予約-a'
+        assign replacement = 'dorayaki-siro-6pcs'
+      when 'どら焼き-白-12個入-常温配送商品-a', 'どら焼き-白-12個入-店舗受け取り予約-a'
+        assign replacement = 'dorayaki-siro-12pcs'
+      when 'どら焼き-黒-6個入-冷蔵配送-a', 'どら焼き-黒-a'
+        assign replacement = 'dorayaki-kuro-6pcs'
+      when 'どら焼き-黒-12個入-冷蔵配送-a', 'どら焼き-黒-12個入-店舗受け取り予約-a'
+        assign replacement = 'dorayaki-kuro-12pcs'
+      when '雪景糖-小-常温配送商品'
+        assign replacement = 'sekketo-small'
+      when '雪景糖-大-常温配送商品-a'
+        assign replacement = 'sekketo-large'
+      when 'sisiriの珈琲豆-店頭受け取り', '紙袋-店舗受け取り', '紙袋-配送'
+        assign replacement = 'all'
+    endcase
+    if replacement != blank
+      echo 'hidden-legacy:' | append: replacement
+    elsif handle == '喫茶-北和菓席-ご予約-コピー'
+      echo 'hidden-cafe'
+    elsif entry.type == 'ワークショップ'
+      assign open_events = settings.sisiri_active_workshops | map: 'id'
+      if open_events contains entry.id
+        echo 'hidden-link-only'
+      else
+        echo 'hidden-event'
+      endif
+    elsif handle contains '-stock' or entry.type == 'component' or handle == '店頭配送金額受領済み'
       echo 'hidden-internal'
     elsif handle == 'noshi-fee' or handle contains 'paper-bag-' or entry.tags contains '熨斗' or entry.type == '紙袋'
       echo 'hidden-accessory'
-    elsif entry.type == 'ワークショップ' or handle == 'yukimochi-4pcs' or handle == 'yukimochi-9pcs' or handle == 'yukimochi-16pcs'
+    elsif handle == 'yukimochi-4pcs' or handle == 'yukimochi-9pcs' or handle == 'yukimochi-16pcs'
       echo 'hidden-link-only'
     endif
   endif
-  render 'sisiri-artist-hidden', entry: entry
 -%}

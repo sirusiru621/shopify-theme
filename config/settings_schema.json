@@ -18,6 +18,13 @@
         "default": false
       },
       {
+        "type": "product_list",
+        "id": "sisiri_active_workshops",
+        "label": "受付中のイベント商品",
+        "info": "受付を始めるワークショップだけを選びます。空欄のときは受付を休止します。告知バナーとスライドはホームページで別に切り替えます。",
+        "limit": 10
+      },
+      {
         "type": "url",
         "id": "sisiri_cafe_url",
         "label": "北和菓席の予約先（KIBI予約）",
