@@ -45,8 +45,8 @@
 
 {%- liquid
   assign sort_by = search.sort_by | default: search.default_sort_by
-  assign terms = search.terms | escape
-  assign search_url = '?q=' | append: terms | append: '&options%5Bprefix%5D=last&sort_by=' | append: sort_by
+  assign query_term = search.terms | url_encode
+  assign search_url = '?q=' | append: query_term | append: '&options%5Bprefix%5D=last&sort_by=' | append: sort_by
 -%}
 
 {%- style -%}
@@ -69,6 +69,19 @@
   {%- capture index_list -%}{% render 'sisiri-visible-indexes', entries: search.results %}{%- endcapture -%}
   {%- assign visible_indexes = index_list | strip | split: ',' -%}
   {%- assign visible_count = visible_indexes.size -%}
+{%- liquid
+  assign show_search_grid = false
+  if visible_count > 0 or paginate.pages > 1
+    assign show_search_grid = true
+  else
+    for filter in search.filters
+      if filter.active_values.size > 0 or filter.min_value.value != nil or filter.max_value.value != nil
+        assign show_search_grid = true
+        break
+      endif
+    endfor
+  endif
+-%}
   <div class="template-search{% unless search.performed and visible_count > 0 %} template-search--empty{% endunless %} section-{{ section.id }}-padding">
     <div class="template-search__header page-width{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
       <h1 class="h2 center">
@@ -144,13 +157,13 @@
             <p role="status">{{ 'templates.search.results_with_count_and_term' | t: terms: search.terms, count: visible_count }}</p>
           {%- endif -%}
         {%- endunless -%}
-        {%- if visible_count == 0 and paginate.pages <= 1 -%}
+      {%- unless show_search_grid -%}
           <p role="status">{{ 'templates.search.no_results' | t: terms: search.terms }}</p>
           <a class="link" href="{{ routes.all_products_collection_url }}">商品一覧を見る</a>
-        {%- endif -%}
+      {%- endunless -%}
       {%- endif -%}
     </div>
-    {%- if search.performed and visible_count > 0 or paginate.pages > 1 -%}
+  {%- if search.performed and show_search_grid -%}
       {%- if section.settings.enable_sorting and section.settings.filter_type == 'vertical' and search.filters != empty -%}
         <facet-filters-form class="facets facets-vertical-sort page-width small-hide no-js-hidden">
           <form class="facets-vertical-form" id="FacetSortForm">
@@ -204,7 +217,7 @@
           {%- endif -%}
         {%- endif -%}
         <div class="product-grid-container" id="ProductGridContainer">
-          {%- if search.results.size == 0 and search.filters != empty -%}
+        {%- if visible_count == 0 and paginate.pages <= 1 -%}
             <div class="template-search__results collection collection--empty{% if section.settings.filter_type != 'vertical' %} page-width{% endif %}" id="product-grid" data-id="{{ section.id }}">
               <div class="loading-overlay gradient"></div>
               <div class="title-wrapper center">

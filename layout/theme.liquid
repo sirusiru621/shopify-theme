@@ -15,18 +15,38 @@
       <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
     {%- endunless -%}
 
+    {%- assign paused_content = '' -%}
+    {%- if request.page_type == 'collection' -%}
+      {%- capture paused_content -%}{% render 'sisiri-artist-hidden', entry: collection %}{%- endcapture -%}
+    {%- elsif request.page_type == 'product' -%}
+      {%- capture paused_content -%}{% render 'sisiri-listing-state', entry: product %}{%- endcapture -%}
+    {%- endif -%}
+    {%- assign paused_content = paused_content | strip -%}
+    {%- assign display_title = page_title -%}
+    {%- assign show_page_meta = true -%}
+    {%- if request.page_type == 'search' -%}
+      {%- assign display_title = 'templates.search.title' | t -%}
+      {%- if search.terms != blank -%}
+        {%- assign display_title = display_title | append: '「' | append: search.terms | append: '」' -%}
+      {%- endif -%}
+    {%- elsif paused_content == 'hidden' or paused_content contains 'hidden-internal' or paused_content contains 'hidden-accessory' -%}
+      {%- assign display_title = '販売休止中' -%}
+      {%- assign show_page_meta = false -%}
+      <meta name="robots" content="noindex">
+    {%- endif -%}
     <title>
-      {{ page_title }}
+      {{ display_title | escape_once }}
       {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
       {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
-      {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+      {%- unless display_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
     </title>
 
-    {% if page_description %}
-      <meta name="description" content="{{ page_description | escape }}">
+    {% if show_page_meta %}
+      {% if page_description %}
+        <meta name="description" content="{{ page_description | escape }}">
+      {% endif %}
+      {% render 'meta-tags', page_title: display_title %}
     {% endif %}
-
-    {% render 'meta-tags' %}
 
     <script src="{{ 'constants.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'pubsub.js' | asset_url }}" defer="defer"></script>
@@ -275,13 +295,6 @@
     {% sections 'header-group' %}
 
     <main id="MainContent" class="content-for-layout focus-none" role="main" tabindex="-1">
-      {%- assign paused_content = '' -%}
-      {%- if request.page_type == 'collection' -%}
-        {%- capture paused_content -%}{% render 'sisiri-artist-hidden', entry: collection %}{%- endcapture -%}
-      {%- elsif request.page_type == 'product' -%}
-        {%- capture paused_content -%}{% render 'sisiri-listing-state', entry: product %}{%- endcapture -%}
-      {%- endif -%}
-      {%- assign paused_content = paused_content | strip -%}
       {% if paused_content contains 'hidden-internal' or paused_content contains 'hidden-accessory' %}
         <div class="page-width center" style="padding-block: 6rem">
           <h1 class="h2">この商品は単品ではご購入いただけません</h1>
