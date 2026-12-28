@@ -146,15 +146,6 @@
             "page": ""
           }
         },
-        "collapsible_row_WeHLjU": {
-          "type": "collapsible_row",
-          "settings": {
-            "heading": "大量注文をお願いしたいのですが可能でしょうか？",
-            "icon": "question_mark",
-            "row_content": "<p>「まとまったご注文」フォームより、発送希望日の2週間前までにご相談ください。内容を確認次第、3営業日以内を目安にお見積もりをお送りいたします。ご注文内容や製造・予約状況により、ご希望に添えない場合もございます。あらかじめご了承くださいませ。ご不明点は <a href=\"mailto:support@sisiri.com\">support@sisiri.com</a> までお問い合わせください。</p>",
-            "page": ""
-          }
-        },
         "collapsible_row_KPQBPa": {
           "type": "collapsible_row",
           "settings": {
@@ -197,7 +188,6 @@
         "collapsible_row_YFtrYf",
         "collapsible_row_J4iRaF",
         "collapsible_row_9qwkjp",
-        "collapsible_row_WeHLjU",
         "collapsible_row_KPQBPa",
         "collapsible_row_H4REXY"
       ],
@@ -261,7 +251,8 @@
         "mobile_font_size": 14,
         "section_padding_top": 60,
         "section_padding_bottom": 60
-      }
+      },
+      "disabled": true
     }
   },
   "order": [
