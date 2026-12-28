@@ -116,7 +116,7 @@ export function nextShippingBoundary(now) {
 export function shippingWaitMessage(now = Date.now()) {
   return now < firstShippingOpen
     ? '次回は12月30日（水）午前10時から、1月6日（水）発送分の受付を予定しています。'
-    : '通常は水曜日の午前10時から翌週火曜日の正午までご注文いただけます。';
+    : '毎週水曜日10時より、翌週水曜日発送分のご予約を承ります。';
 }
 
 export function watchShippingWindow(domain, refresh) {
