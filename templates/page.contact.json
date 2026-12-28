@@ -61,7 +61,7 @@
           "settings": {
             "heading": "間違って購入してしまったので注文キャンセルしたいのですが可能でしょうか？",
             "icon": "question_mark",
-            "row_content": "<p>ご注文番号を添えて、お問い合わせフォームよりお早めにご連絡ください。商品のご用意状況により、キャンセルを承れない場合がございます。</p>",
+            "row_content": "<p>ご注文番号を添えて、<a href=\"mailto:support@sisiri.com\">support@sisiri.com</a> までお早めにご連絡ください。商品のご用意状況により、キャンセルを承れない場合がございます。</p>",
             "page": ""
           }
         },
