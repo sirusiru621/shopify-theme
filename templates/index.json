@@ -28,11 +28,11 @@
         "slide_N7jqmB": {
           "type": "slide",
           "settings": {
-            "slide_image": "shopify://shop_images/DSC07479.jpg",
+            "slide_image": "shopify://shop_images/SISIRI_Kinkan_Kurosengoku_DSC05661.jpg",
             "video_url": "",
             "youtube_id": "",
-            "slide_title": "カルダモン香る栗のおもち",
-            "slide_description": "<p>栗をまるごと一粒いれて<br/>スパイスを効かせた道明寺で包みました。</p><p>秋を感じるおもちです。</p>",
+            "slide_title": "金柑と黒千石豆のおもち",
+            "slide_description": "<p>北海道産の黒千石豆を入れた白餡を、蜜漬けにした金柑を混ぜ込んだ道明寺で包みました。</p>",
             "slide_link": "shopify://products/季節のおもち",
             "link_target": false
           }
@@ -234,6 +234,7 @@
       "type": "artisanal-hero-section",
       "name": "Artisanal Hero",
       "settings": {
+        "sisiri_purpose": "regular",
         "hero_image": "shopify://shop_images/DSC07218_cfaeb44d-35f3-419f-b973-83f3ed5fe3e2.jpg",
         "show_overlay": true,
         "overlay_opacity": 40,
@@ -266,6 +267,7 @@
       "type": "artisanal-hero-section",
       "name": "Artisanal Hero",
       "settings": {
+        "sisiri_purpose": "cafe",
         "hero_image": "shopify://shop_images/6DEB2E3D-B803-4176-84B1-22B511237A1D.jpg",
         "show_overlay": true,
         "overlay_opacity": 25,
@@ -273,7 +275,7 @@
         "heading_en": "book a table",
         "description": "",
         "cta_text": "空席を確認する",
-        "sisiri_purpose": "cafe",
+        "cta_url": "",
         "show_decorative_line": true,
         "accent_color": "#ffffff",
         "jp_heading_color": "#ffffff",
@@ -308,11 +310,11 @@
       "type": "artisanal-hero-section",
       "name": "Artisanal Hero",
       "settings": {
+        "sisiri_purpose": "artists",
         "hero_image": "shopify://shop_images/IMG_0895.jpg",
         "show_overlay": true,
         "overlay_opacity": 50,
         "heading_jp": "作家作品",
-        "sisiri_purpose": "artists",
         "heading_en": "SAKKA SAKUHIN",
         "description": "",
         "cta_text": "作品一覧を見る",
@@ -459,7 +461,7 @@
         "vertical_subtitle": "ご予約はこちら",
         "vertical_cta_url": "/pages/coming-soon",
         "open_in_new_tab": false,
-        "icon_svg": "<svg width=\"32\" height=\"32\" viewbox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 3L2 12h3v8h14v-8h3L12 3zm0 2.236L18 11v8h-4v-6h-4v6H6v-8l6-5.764z\"></path></svg>",
+        "icon_svg": "<svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 3L2 12h3v8h14v-8h3L12 3zm0 2.236L18 11v8h-4v-6h-4v6H6v-8l6-5.764z\"></path></svg>",
         "banner_right_position": 0,
         "mobile_right_position": 0,
         "position_unit": "pixel",
