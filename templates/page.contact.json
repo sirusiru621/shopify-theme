@@ -95,7 +95,7 @@
         "collapsible_row_myCVrL": {
           "type": "collapsible_row",
           "settings": {
-            "heading": "購入した商品の受け取り日時を間違ってしまいました。変更は可能でしょうか？",
+            "heading": "店頭受け取り日時を間違えた場合、または当日受け取れなかった場合、変更・振替は可能でしょうか？",
             "icon": "question_mark",
             "row_content": "<p>ご予約いただいたお菓子は、お受け取り日ごとに製造数が決まっております。そのため、前日までにご連絡をいただいた場合でも、ご予約状況や製造の都合により、日時の変更を承れない場合がございます。</p><p>ご予約当日にご来店いただけない場合は、原則として別日へのお振り替えはできず、ご予約いただいた商品をお渡しすることができなくなります。あらかじめご了承くださいませ。</p><p>お問い合わせは、ご注文番号を添えて <a href=\"mailto:support@sisiri.com\">support@sisiri.com</a> までお願いいたします。</p>",
             "page": ""
@@ -125,15 +125,6 @@
             "heading": "贈り物なので、金額のわかるものは入れないでほしいのですが可能でしょうか？",
             "icon": "question_mark",
             "row_content": "<p>金額の記載された明細書は、通常、商品に同封しておりません。贈り物としても安心してご利用ください。</p>",
-            "page": ""
-          }
-        },
-        "collapsible_row_Y3bY8E": {
-          "type": "collapsible_row",
-          "settings": {
-            "heading": "店頭受け取り日時を誤って受け取りができませんでした。振替は可能でしょうか？",
-            "icon": "question_mark",
-            "row_content": "<p>ご予約いただいたお菓子は、お受け取り日ごとのご予約数に合わせて製造しております。そのため、前日までにご連絡をいただいた場合でも、ご予約状況や製造の都合により、ご希望に添えない場合がございます。</p><p>また、当日ご来店いただけない場合は、原則として別日へのお振り替えは承っておりません。あらかじめご了承くださいませ。</p><p>お問い合わせは <a href=\"mailto:support@sisiri.com\">support@sisiri.com</a> までお願いいたします。</p>",
             "page": ""
           }
         },
@@ -204,7 +195,6 @@
         "collapsible_row_3qzahn",
         "collapsible_row_DYzbRY",
         "collapsible_row_YFtrYf",
-        "collapsible_row_Y3bY8E",
         "collapsible_row_J4iRaF",
         "collapsible_row_9qwkjp",
         "collapsible_row_WeHLjU",
