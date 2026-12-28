@@ -35,13 +35,13 @@
         "heading_zGtDGA": {
           "type": "heading",
           "settings": {
-            "heading": "季節のおもち"
+            "heading": "金柑と黒千石豆のおもち"
           }
         },
         "text_dpijqB": {
           "type": "text",
           "settings": {
-            "text": "<p>絹のようになめらかな求肥と、<br/>上品な甘さの餡が織りなす、<br/>冬の静寂を思わせる逸品。</p>"
+            "text": "<p>北海道産の黒千石豆を入れた白餡を、<br/>蜜漬けにした金柑を混ぜ込んだ<br/>道明寺で包みました。</p>"
           }
         },
         "buttons_F8NBNQ": {
@@ -63,7 +63,7 @@
       ],
       "name": "雪もちコレクションヘッダー",
       "settings": {
-        "image": "shopify://shop_images/DSC07479.jpg",
+        "image": "shopify://shop_images/SISIRI_Kinkan_Kurosengoku_DSC05661.jpg",
         "image_overlay_opacity": 0,
         "image_height": "large",
         "section_height": 80,
