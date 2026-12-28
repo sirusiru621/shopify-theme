@@ -230,7 +230,7 @@
             {%- when 'description' -%}
               {%- if product.description != blank -%}
                 <div class="product__description rte quick-add-hidden" {{ block.shopify_attributes }}>
-                  {{ product.description | replace: '当日販売分もございますが、数量・品揃えは日によって異なります。確実にお求めいただくためには、ご予約をおすすめいたします。', '店頭でのお受け取りは、事前のご予約を基本としております。日によっては少量の店頭販売分をご用意する場合もございますが、確実にお求めいただくため、あらかじめご予約くださいますようお願い申し上げます。' | replace: '毎週木曜日10時より、翌週の木・金・土・日曜日のお受け取り予約を承ります。', '<strong style="font-weight:700;text-decoration:underline;text-underline-offset:0.2em">毎週木曜日10時より、翌週の木・金・土・日曜日のお受け取り予約を承ります。</strong>' | replace: '毎週水曜日10時より、翌週水曜日発送分のご予約を承ります。', '<strong style="font-weight:700;text-decoration:underline;text-underline-offset:0.2em">毎週水曜日10時より、翌週水曜日発送分のご予約を承ります。</strong><br><strong style="font-weight:700;text-decoration:underline;text-underline-offset:0.2em">発送日を含め、4日以内のお届け日をご指定いただけます。</strong>' }}
+                  {{ product.description | replace: '当日販売分もございますが、数量・品揃えは日によって異なります。確実にお求めいただくためには、ご予約をおすすめいたします。', '店頭でのお受け取りは、事前のご予約を基本としております。日によっては少量の店頭販売分をご用意する場合もございますが、確実にお求めいただくため、あらかじめご予約くださいますようお願い申し上げます。' | replace: '毎週木曜日10時より、翌週の木・金・土・日曜日のお受け取り予約を承ります。', '<strong style="font-weight:700;text-decoration:underline;text-underline-offset:0.2em">毎週木曜日10時より、翌週の木・金・土・日曜日のお受け取り予約を承ります。</strong>' | replace: '毎週水曜日10時より、翌週水曜日発送分のご予約を承ります。', '<strong style="font-weight:700;text-decoration:underline;text-underline-offset:0.2em">毎週水曜日10時より、翌週水曜日発送分のご予約を承ります。</strong><br>発送日を含め、4日以内のお届け日をご指定いただけます。' }}
                 </div>
               {%- endif -%}
             {%- when 'sku' -%}
@@ -251,7 +251,7 @@
                   assign custom_liquid_content = custom_liquid_content | replace: 'どら焼き 白3個・黒3個（75g/個）', 'どら焼き 白6個・黒6個（75g/個）'
                 endif
               -%}
-              {{ custom_liquid_content | replace: '毎週木曜日10時より、翌週の木・金・土・日曜日のお受け取り予約を承ります。', '<strong style="font-weight:700;text-decoration:underline;text-underline-offset:0.2em">毎週木曜日10時より、翌週の木・金・土・日曜日のお受け取り予約を承ります。</strong>' | replace: '毎週水曜日10時より、翌週水曜日発送分のご予約を承ります。', '<strong style="font-weight:700;text-decoration:underline;text-underline-offset:0.2em">毎週水曜日10時より、翌週水曜日発送分のご予約を承ります。</strong><br><strong style="font-weight:700;text-decoration:underline;text-underline-offset:0.2em">発送日を含め、4日以内のお届け日をご指定いただけます。</strong>' }}
+              {{ custom_liquid_content | replace: '毎週木曜日10時より、翌週の木・金・土・日曜日のお受け取り予約を承ります。', '<strong style="font-weight:700;text-decoration:underline;text-underline-offset:0.2em">毎週木曜日10時より、翌週の木・金・土・日曜日のお受け取り予約を承ります。</strong>' | replace: '毎週水曜日10時より、翌週水曜日発送分のご予約を承ります。', '<strong style="font-weight:700;text-decoration:underline;text-underline-offset:0.2em">毎週水曜日10時より、翌週水曜日発送分のご予約を承ります。</strong><br>発送日を含め、4日以内のお届け日をご指定いただけます。' }}
             {%- when 'collapsible_tab' -%}
               <div class="product__accordion accordion quick-add-hidden" {{ block.shopify_attributes }}>
                 <details id="Details-{{ block.id }}-{{ section.id }}">
@@ -265,7 +265,7 @@
                     {% render 'icon-caret' %}
                   </summary>
                   <div class="accordion__content rte" id="ProductAccordion-{{ block.id }}-{{ section.id }}">
-                    {{ block.settings.content | replace: '毎週木曜日10時より、翌週の木・金・土・日曜日のお受け取り予約を承ります。', '<strong style="font-weight:700;text-decoration:underline;text-underline-offset:0.2em">毎週木曜日10時より、翌週の木・金・土・日曜日のお受け取り予約を承ります。</strong>' | replace: '毎週水曜日10時より、翌週水曜日発送分のご予約を承ります。', '<strong style="font-weight:700;text-decoration:underline;text-underline-offset:0.2em">毎週水曜日10時より、翌週水曜日発送分のご予約を承ります。</strong><br><strong style="font-weight:700;text-decoration:underline;text-underline-offset:0.2em">発送日を含め、4日以内のお届け日をご指定いただけます。</strong>' }}
+                    {{ block.settings.content | replace: '毎週木曜日10時より、翌週の木・金・土・日曜日のお受け取り予約を承ります。', '<strong style="font-weight:700;text-decoration:underline;text-underline-offset:0.2em">毎週木曜日10時より、翌週の木・金・土・日曜日のお受け取り予約を承ります。</strong>' | replace: '毎週水曜日10時より、翌週水曜日発送分のご予約を承ります。', '<strong style="font-weight:700;text-decoration:underline;text-underline-offset:0.2em">毎週水曜日10時より、翌週水曜日発送分のご予約を承ります。</strong><br>発送日を含め、4日以内のお届け日をご指定いただけます。' }}
                     {{ block.settings.page.content }}
                   </div>
                 </details>
