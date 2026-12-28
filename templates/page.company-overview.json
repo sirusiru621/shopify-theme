@@ -1,5 +1,14 @@
 /*
  * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+/*
+ * ------------------------------------------------------------
  * 会社概要ページ用テンプレート
  *
  * 使い方:
@@ -27,7 +36,7 @@
           "type": "column",
           "settings": {
             "title": "商号",
-            "text": "<p>（正式名称をご記入ください）</p>",
+            "text": "<p>株式会社ノンフレーム</p>",
             "link_label": "",
             "link": ""
           }
@@ -36,7 +45,7 @@
           "type": "column",
           "settings": {
             "title": "所在地",
-            "text": "<p>（郵便番号・住所をご記入ください）</p>",
+            "text": "<p>〒106-0044<br/>東京都港区東麻布2丁目23番4号</p>",
             "link_label": "",
             "link": ""
           }
@@ -45,7 +54,7 @@
           "type": "column",
           "settings": {
             "title": "代表者",
-            "text": "<p>（役職・氏名をご記入ください）</p>",
+            "text": "<p>代表取締役社長<br/>寄谷 真二</p>",
             "link_label": "",
             "link": ""
           }
@@ -54,7 +63,7 @@
           "type": "column",
           "settings": {
             "title": "設立",
-            "text": "<p>（年月をご記入ください）</p>",
+            "text": "<p>2001年12月27日</p>",
             "link_label": "",
             "link": ""
           }
