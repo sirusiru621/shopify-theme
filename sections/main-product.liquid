@@ -2657,7 +2657,7 @@
       aria-describedby="noshi-qty-hint-{{ block.id }}">
       <option value="">種類を選択すると枚数を選べます</option>
     </select>
-    <small id="noshi-qty-hint-{{ block.id }}" class="noshi-hint">商品数量に応じて選択できます</small>
+    <small id="noshi-qty-hint-{{ block.id }}" class="noshi-hint">購入箱数の範囲で、必要な熨斗の枚数をお選びください（1枚150円）。</small>
   </div>
 
   <!-- 料金表示 -->
@@ -2901,9 +2901,10 @@
     if (noshiSelect.dataset.noshiInitialized === 'true') return;
     noshiSelect.dataset.noshiInitialized = 'true';
     
-    const productQtyEl = document.querySelector('[name="quantity"]') || 
-                        document.querySelector('input[type="number"][id*="quantity"]') ||
-                        document.querySelector('.quantity__input');
+    const form = noshiSelect.form;
+    const getProductQtyEl = () => form?.elements.namedItem('quantity') || document.getElementById('Quantity-{{ section.id }}');
+    const getProductQty = () => Math.max(1, parseInt(getProductQtyEl()?.value || '1', 10) || 1);
+    const qtyHint = document.getElementById(`noshi-qty-hint-${blockId}`);
     
     let noshiImages = {};
     try {
@@ -2987,9 +2988,15 @@
     }
     
     function updateNoshiQtyOptions() {
-      if (!qtySelect || !productQtyEl) return;
-      
-      const productQty = parseInt(productQtyEl.value || 1, 10);
+      if (!qtySelect) return;
+      const productQty = getProductQty();
+      if (qtyHint) {
+        qtyHint.textContent = `購入数量：${productQty}箱。熨斗は1〜${productQty}枚から必要な枚数をお選びください（1枚150円）。`;
+      }
+      if (qtySelect.options.length === productQty + 1) {
+        updateNoshiPrice();
+        return;
+      }
       const currentValue = qtySelect.value;
       
       qtySelect.innerHTML = '<option value="">枚数を選択してください</option>';
@@ -3027,6 +3034,7 @@
       }
 
       updateImage();
+      updateNoshiQtyOptions();
       updateNoshiPrice();
     }
     
@@ -3037,14 +3045,18 @@
       qtySelect.addEventListener('change', updateNoshiPrice);
     }
     
-    if (productQtyEl && qtySelect) {
-      productQtyEl.addEventListener('change', updateNoshiQtyOptions);
-      productQtyEl.addEventListener('input', updateNoshiQtyOptions);
+    if (qtySelect) {
+      const syncFromQuantity = (event) => {
+        if (event.target === getProductQtyEl()) updateNoshiQtyOptions();
+      };
+      document.addEventListener('change', syncFromQuantity, true);
+      document.addEventListener('input', syncFromQuantity, true);
+      qtySelect.addEventListener('pointerdown', updateNoshiQtyOptions);
+      qtySelect.addEventListener('focus', updateNoshiQtyOptions);
       updateNoshiQtyOptions();
     }
     
-    // 🆕 フォーム送信時に料金商品を一緒に追加
-    const form = document.querySelector(`#${noshiSelect.getAttribute('form')}`);
+    // フォーム送信時に料金商品を一緒に追加
     if (form) {
       form.addEventListener('submit', async function(e) {
         const hasNoshi = Boolean((noshiSelect.value || '').trim());
@@ -3068,8 +3080,9 @@
           if (customInput) customInput.focus();
           return;
         }
-        if (!qtySelect.value) {
-          alert('のし枚数を選択してください');
+        updateNoshiQtyOptions();
+        if (!qtySelect.value || parseInt(qtySelect.value, 10) > getProductQty()) {
+          alert('購入箱数の範囲で、のし枚数を選択してください');
           qtySelect.focus();
           return;
         }
