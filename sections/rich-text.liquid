@@ -51,7 +51,7 @@
                   style="--animation-order: {{ forloop.index }};"
                 {% endif %}
               >
-                {{ block.settings.text }}
+                {{ block.settings.text | replace: '毎週水曜日10時より、翌週水曜日発送分のご予約を承ります。', '<strong style="font-weight:700;text-decoration:underline;text-underline-offset:0.2em">毎週水曜日10時より、翌週水曜日発送分のご予約を承ります。</strong>' | replace: '毎週木曜日10時より、翌週木曜日から日曜日までのご予約を承ります。', '<strong style="font-weight:700;text-decoration:underline;text-underline-offset:0.2em">毎週木曜日10時より、翌週木曜日から日曜日までのご予約を承ります。</strong>' }}
               </div>
             {%- when 'button' -%}
               <div
