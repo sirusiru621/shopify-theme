@@ -2629,6 +2629,7 @@
           <option value="{{ parts[0] | strip }}">{{ parts[1] | strip }}</option>
         {%- endif -%}
       {%- endfor -%}
+      <option value="その他（自由入力）">その他（自由入力）</option>
     </select>
     <small id="noshi-type-hint-{{ block.id }}" class="noshi-hint">必要な場合のみ熨斗の種類を選択してください</small>
   </div>
@@ -2664,9 +2665,16 @@
     <p>のし料金：<span class="noshi-price-amount" data-noshi-price-display="{{ block.id }}">¥0</span></p>
   </div>
 
+  <!-- 表書き -->
+  <div class="noshi-field">
+    <label for="noshi-custom-{{ block.id }}" class="noshi-label">表書き（自由入力）<span class="noshi-optional">任意</span></label>
+    <input type="text" id="noshi-custom-{{ block.id }}" name="properties[のし表書き]" class="noshi-input" maxlength="50" placeholder="ご希望の表書きをご入力ください" form="{{ product_form_id }}" data-noshi-custom="{{ block.id }}" disabled aria-describedby="noshi-custom-hint-{{ block.id }}">
+    <small id="noshi-custom-hint-{{ block.id }}" class="noshi-hint">選択肢にない表書きをご希望の場合は「その他（自由入力）」をお選びください。</small>
+  </div>
+
   <!-- 名入れ -->
   <div class="noshi-field">
-    <label for="noshi-name-{{ block.id }}" class="noshi-label">のし上書き（お名前）</label>
+    <label for="noshi-name-{{ block.id }}" class="noshi-label">名入れ（お名前）<span class="noshi-optional">任意</span></label>
     <textarea 
       id="noshi-name-{{ block.id }}" 
       name="properties[のし名入れ]" 
@@ -2872,6 +2880,7 @@
     const noshiImg = document.querySelector(`[data-noshi-image="${blockId}"]`);
     const qtySelect = document.querySelector(`[data-noshi-qty="${blockId}"]`);
     const nameInput = document.querySelector(`[data-noshi-name="${blockId}"]`);
+    const customInput = document.querySelector(`[data-noshi-custom="${blockId}"]`);
     const priceDisplay = document.querySelector(`[data-noshi-price-display="${blockId}"]`);
     const priceInfo = document.getElementById(`noshi-price-${blockId}`);
     const feeHandleInput = document.querySelector(`[data-noshi-fee-handle="${blockId}"]`);
@@ -3011,6 +3020,11 @@
         nameInput.disabled = !hasNoshi;
         if (!hasNoshi) nameInput.value = '';
       }
+      if (customInput) {
+        customInput.disabled = !hasNoshi;
+        customInput.required = hasNoshi && noshiSelect.value === 'その他（自由入力）';
+        if (!hasNoshi) customInput.value = '';
+      }
 
       updateImage();
       updateNoshiPrice();
@@ -3049,6 +3063,11 @@
         if (form.dataset.noshiSubmitting === 'true') return;
 
         // バリデーション
+        if (noshiSelect.value === 'その他（自由入力）' && (!customInput || !customInput.value.trim())) {
+          alert('ご希望の表書きをご入力ください');
+          if (customInput) customInput.focus();
+          return;
+        }
         if (!qtySelect.value) {
           alert('のし枚数を選択してください');
           qtySelect.focus();
