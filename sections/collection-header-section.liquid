@@ -630,6 +630,7 @@
       {%- for block in section.blocks -%}
         {%- if block.type == 'buttons' -%}
           <div class="collection-header__buttons" {{ block.shopify_attributes }}>
+            {%- unless block.settings.button_label_1 contains 'こだわりを読む' -%}
             {%- if block.settings.button_label_1 != blank -%}
               <a
                 {% if block.settings.button_link_1 == blank %}
@@ -642,6 +643,7 @@
                 {{ block.settings.button_label_1 | escape }}
               </a>
             {%- endif -%}
+            {%- endunless -%}
             {%- if block.settings.button_label_2 != blank -%}
               <a
                 {% if block.settings.button_link_2 == blank %}
