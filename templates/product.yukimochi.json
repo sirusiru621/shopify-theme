@@ -146,7 +146,7 @@
         "custom_liquid_iEM8LD": {
           "type": "custom_liquid",
           "settings": {
-            "custom_liquid": "<section class=\"product-description\">{{ product.description }}</section>"
+            "custom_liquid": "<section class=\"product-description\">{{ product.description | replace: '当日販売分もございますが、数量・品揃えは日によって異なります。確実にお求めいただくためには、ご予約をおすすめいたします。', '店頭でのお受け取りは、事前のご予約を基本としております。日によっては少量の店頭販売分をご用意する場合もございますが、確実にお求めいただくため、あらかじめご予約くださいますようお願い申し上げます。' }}</section>"
           }
         },
         "custom_liquid_6RK7Uh": {
